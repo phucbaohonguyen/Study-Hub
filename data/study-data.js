@@ -76,6 +76,85 @@ window.DEFAULT_STUDY_DATA = {
       updatedAt: '2026-11-28T12:00:00.000Z'
     },
     {
+      id: 'res-ee2039-drive',
+      subjectId: 'sub-ee2039',
+      title: 'Vi xử lý (VXL) — Thư mục Học liệu Google Drive (HK261)',
+      url: 'https://drive.google.com/drive/folders/1KhFYMjTXRmGLzdY31cSl0nLIHCd973Ee',
+      type: 'folder',
+      tags: ['HK261', 'EE2039', 'VXL', 'Drive'],
+      note: 'Thư mục Google Drive tổng hợp slide, giáo trình, tập lệnh và tài liệu thí nghiệm Vi xử lý (EE2040).',
+      checklist: [
+        { id: 'chk-vxl-1', text: 'Ôn kiến trúc vi điều khiển, bộ nhớ và tập lệnh' },
+        { id: 'chk-vxl-2', text: 'Hoàn thành bài thí nghiệm EE2040 (Nhóm L08)' },
+        { id: 'chk-vxl-3', text: 'Luyện giải đề thi cuối kỳ Vi xử lý' }
+      ],
+      createdAt: '2026-11-28T13:20:00.000Z',
+      updatedAt: '2026-11-28T13:20:00.000Z'
+    },
+    {
+      id: 'res-ee2019-drive',
+      subjectId: 'sub-ee2019',
+      title: 'Cơ sở Điều khiển Tự động — Thư mục Học liệu Google Drive (HK261)',
+      url: 'https://drive.google.com/drive/folders/1pQ1vP4gEjZarYq1Nw0eUIAqruIPUasNM',
+      type: 'folder',
+      tags: ['HK261', 'EE2019', 'ĐKTĐ', 'Drive'],
+      note: 'Thư mục Google Drive lưu slide bài giảng, bài tập, đề thi và tài liệu thí nghiệm EE2020.',
+      checklist: [
+        { id: 'chk-dktd-1', text: 'Ôn hàm truyền, tiêu chuẩn Routh-Hurwitz & Quỹ đạo nghiệm số' },
+        { id: 'chk-dktd-2', text: 'Thành thạo vẽ giản đồ Bode & thiết kế bộ bù' },
+        { id: 'chk-dktd-3', text: 'Hoàn thành thí nghiệm EE2020 (CS1 - B3-207)' }
+      ],
+      createdAt: '2026-11-28T13:21:00.000Z',
+      updatedAt: '2026-11-28T13:21:00.000Z'
+    },
+    {
+      id: 'res-ee2021-drive',
+      subjectId: 'sub-ee2021',
+      title: 'Cơ sở Điện tử Công suất — Thư mục Học liệu Google Drive (HK261)',
+      url: 'https://drive.google.com/drive/folders/1Nm6QAdTAr841ZK9H_rhEy6gh1ZN3ZnK7',
+      type: 'folder',
+      tags: ['HK261', 'EE2021', 'ĐTCS', 'Drive'],
+      note: 'Thư mục Google Drive lưu giáo trình, slide, bài tập và tài liệu thí nghiệm Điện tử Công suất (EE2022).',
+      checklist: [
+        { id: 'chk-dtcs-1', text: 'Ôn mạch chỉnh lưu không điều khiển & có điều khiển SCR' },
+        { id: 'chk-dtcs-2', text: 'Ôn mạch biến đổi DC-DC (Buck, Boost) & Nghịch lưu' },
+        { id: 'chk-dtcs-3', text: 'Hoàn thành thí nghiệm EE2022 (Nhóm L02)' }
+      ],
+      createdAt: '2026-11-28T13:22:00.000Z',
+      updatedAt: '2026-11-28T13:22:00.000Z'
+    },
+    {
+      id: 'res-ee3029-drive',
+      subjectId: 'sub-ee3029',
+      title: 'Thiết bị và Hệ thống Tự động (TBHT) — Thư mục Học liệu Google Drive (HK261)',
+      url: 'https://drive.google.com/drive/folders/19wg7SazfyWBjgmbwTnmsbMcAwvMLNHCP',
+      type: 'folder',
+      tags: ['HK261', 'EE3029', 'TBHT', 'Drive'],
+      note: 'Thư mục Google Drive lưu slide bài giảng, tài liệu cảm biến/PLC và thí nghiệm EE3030.',
+      checklist: [
+        { id: 'chk-tbht-1', text: 'Ôn cảm biến công nghiệp, cơ cấu chấp hành & PLC' },
+        { id: 'chk-tbht-2', text: 'Hoàn thành thí nghiệm EE3030 (CS1 - B3-208)' },
+        { id: 'chk-tbht-3', text: 'Tổng hợp câu hỏi ôn thi cuối kỳ TBHT' }
+      ],
+      createdAt: '2026-11-28T13:23:00.000Z',
+      updatedAt: '2026-11-28T13:23:00.000Z'
+    },
+    {
+      id: 'res-sp1035-drive',
+      subjectId: 'sub-sp1035',
+      title: 'Chủ nghĩa Xã hội Khoa học (CNXH) — Thư mục Học liệu Google Drive (HK261)',
+      url: 'https://drive.google.com/drive/folders/1xHHfrFjHyJ2gOVoz4RmjFSA3FGQtCiof',
+      type: 'folder',
+      tags: ['HK261', 'SP1035', 'CNXH', 'Drive'],
+      note: 'Thư mục Google Drive lưu giáo trình, slide, đề cương và bộ câu hỏi ôn tập môn CNXHKH.',
+      checklist: [
+        { id: 'chk-cnxh-1', text: 'Đọc tóm tắt đề cương các chương trọng tâm' },
+        { id: 'chk-cnxh-2', text: 'Luyện bộ câu hỏi trắc nghiệm ôn thi cuối kỳ' }
+      ],
+      createdAt: '2026-11-28T13:24:00.000Z',
+      updatedAt: '2026-11-28T13:24:00.000Z'
+    },
+    {
       id: 'res-ee2019-pid-yt',
       subjectId: 'sub-ee2019',
       title: 'Video Trực quan Bộ điều khiển PID & Ổn định Hệ thống (Brian Douglas)',
@@ -310,10 +389,20 @@ window.DEFAULT_STUDY_DATA = {
   userProgress: {
     resourceStatus: {
       'res-ge1013-drive': 'studying',
+      'res-ee2039-drive': 'studying',
+      'res-ee2019-drive': 'studying',
+      'res-ee2021-drive': 'studying',
+      'res-ee3029-drive': 'studying',
+      'res-sp1035-drive': 'studying',
       'res-ee2019-pid-yt': 'todo'
     },
     pinnedIds: [
-      'res-ge1013-drive'
+      'res-ge1013-drive',
+      'res-ee2039-drive',
+      'res-ee2019-drive',
+      'res-ee2021-drive',
+      'res-ee3029-drive',
+      'res-sp1035-drive'
     ],
     lastOpenedMap: {},
     checklistDone: {},
