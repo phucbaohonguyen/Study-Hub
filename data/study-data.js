@@ -55,6 +55,13 @@ window.DEFAULT_STUDY_DATA = {
       name: 'Thực tập Điện 1',
       color: '#9333ea',
       icon: '🔌'
+    },
+    {
+      id: 'sub-skill',
+      code: 'SKILL',
+      name: 'Khóa học Tự học & Kỹ năng',
+      color: '#0891b2',
+      icon: '🚀'
     }
   ],
 
@@ -183,6 +190,67 @@ window.DEFAULT_STUDY_DATA = {
       ],
       createdAt: '2026-11-28T12:05:00.000Z',
       updatedAt: '2026-11-28T12:05:00.000Z'
+    },
+    {
+      id: 'res-skill-espidf',
+      subjectId: 'sub-skill',
+      title: 'Khóa học ESP-IDF (ESP32 Firmware & FreeRTOS) — Google Drive',
+      url: 'https://drive.google.com/drive/folders/1LFECiald5iAR92G9u83eTxHpwjxwc86I',
+      type: 'folder',
+      tags: ['ESP32', 'ESP-IDF', 'FreeRTOS', 'Embedded', 'Drive'],
+      note: 'Kho video & source code thực hành lập trình nhúng ESP32 bằng ESP-IDF chính hãng.',
+      checklist: [
+        { id: 'chk-esp-1', text: 'Cài đặt môi trường ESP-IDF & build/flash dự án Blink đầu tiên' },
+        { id: 'chk-esp-2', text: 'Thực hành FreeRTOS Task, Queue, GPIO, UART/I2C/SPI' },
+        { id: 'chk-esp-3', text: 'Làm dự án Wi-Fi / MQTT kết nối thực tế' }
+      ],
+      createdAt: '2026-11-28T13:50:00.000Z',
+      updatedAt: '2026-11-28T13:50:00.000Z'
+    },
+    {
+      id: 'res-skill-kysudien',
+      subjectId: 'sub-skill',
+      title: 'Thực chiến Kỹ sư Điện — Google Drive',
+      url: 'https://drive.google.com/drive/folders/1WKJ406KwztrtnhA6sQWypUOXaUBhH4Lw',
+      type: 'folder',
+      tags: ['Kỹ sư Điện', 'thực chiến', 'tủ điện', 'Drive'],
+      note: 'Tài liệu & bài giảng thực chiến kỹ năng thiết kế, đọc bản vẽ và triển khai hệ thống điện công nghiệp.',
+      checklist: [
+        { id: 'chk-ksd-1', text: 'Ôn kỹ năng đọc bản vẽ sơ đồ nguyên lý & tủ điện công nghiệp' },
+        { id: 'chk-ksd-2', text: 'Ghi chú tiêu chuẩn chọn khí cụ điện, CB, Contactor & dây dẫn' }
+      ],
+      createdAt: '2026-11-28T13:51:00.000Z',
+      updatedAt: '2026-11-28T13:51:00.000Z'
+    },
+    {
+      id: 'res-skill-c28tech',
+      subjectId: 'sub-skill',
+      title: 'Lập trình C (28Tech) — Google Drive',
+      url: 'https://drive.google.com/drive/folders/1cWgQTmG7Kxm6kxpJPNXslXhUzOLNc1nd',
+      type: 'folder',
+      tags: ['C', '28Tech', 'lập trình', 'nền tảng', 'Drive'],
+      note: 'Khóa học lập trình C bài bản (con trỏ, mảng, struct, bit manipulation) làm nền tảng cho Vi xử lý & ESP-IDF.',
+      checklist: [
+        { id: 'chk-c28-1', text: 'Nắm chắc Con trỏ (Pointer), Mảng động & Struct' },
+        { id: 'chk-c28-2', text: 'Thực hành xử lý Bitwise phục vụ lập trình thanh ghi Vi điều khiển' }
+      ],
+      createdAt: '2026-11-28T13:52:00.000Z',
+      updatedAt: '2026-11-28T13:52:00.000Z'
+    },
+    {
+      id: 'res-skill-tiaportal15',
+      subjectId: 'sub-skill',
+      title: 'THINH — TIA Portal V15 (PLC Siemens) — Google Drive',
+      url: 'https://drive.google.com/drive/folders/1Q-S0oE9LhD9cLcKaboJPcngk9BJttbP_',
+      type: 'folder',
+      tags: ['PLC', 'TIA Portal V15', 'Siemens', 'tự động hóa', 'Drive'],
+      note: 'Bộ tài liệu & bài giảng thực hành lập trình PLC Siemens trên TIA Portal V15 (hỗ trợ tốt cho EE3029 TBHT).',
+      checklist: [
+        { id: 'chk-tia-1', text: 'Làm quen cấu hình phần cứng S7-1200/1500 & lập trình Ladder cơ bản' },
+        { id: 'chk-tia-2', text: 'Thực hành Timer, Counter, Analog & mô phỏng PLCSIM / HMI' }
+      ],
+      createdAt: '2026-11-28T13:53:00.000Z',
+      updatedAt: '2026-11-28T13:53:00.000Z'
     }
   ],
 
@@ -537,7 +605,11 @@ window.DEFAULT_STUDY_DATA = {
       'res-ee3029-drive': 'studying',
       'res-sp1035-drive': 'studying',
       'res-ee2025-drive': 'studying',
-      'res-ee2019-pid-yt': 'todo'
+      'res-ee2019-pid-yt': 'todo',
+      'res-skill-espidf': 'todo',
+      'res-skill-kysudien': 'todo',
+      'res-skill-c28tech': 'todo',
+      'res-skill-tiaportal15': 'todo'
     },
     pinnedIds: [
       'res-ge1013-drive',
