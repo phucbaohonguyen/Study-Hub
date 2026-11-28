@@ -1,0 +1,591 @@
+/* ==========================================================================
+   Study Hub — Mobile-First Shell, Single-DOM Drawer, Views & Focus Layout
+   Zero horizontal overflow from 320px to 1920px+
+   ========================================================================== */
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   1. App Shell Grid / Flex Container
+   ========================================================================== */
+
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  position: relative;
+}
+
+.main-area {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--content-padding);
+  min-width: 0;
+}
+
+/* View Panels */
+.app-view {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  width: 100%;
+}
+
+.app-view.is-active {
+  display: flex;
+}
+
+/* ==========================================================================
+   2. Single-DOM Sidebar / Off-Canvas Drawer (Mobile & Tablet < 1024px Default)
+   ========================================================================== */
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  background-color: var(--bg-backdrop);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--duration-normal) ease, visibility var(--duration-normal) ease;
+}
+
+.drawer-backdrop.is-open,
+.app-layout.is-drawer-open .drawer-backdrop {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 92;
+  width: min(304px, 86vw);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-105%);
+  transition: transform var(--duration-normal) var(--ease-out), width var(--duration-normal) var(--ease-out);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+.sidebar.is-open,
+.app-layout.is-drawer-open .sidebar {
+  transform: translateX(0);
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 14px 16px;
+  min-height: var(--topbar-height);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-xs);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-title {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-collapse-btn {
+  display: none;
+}
+
+.drawer-close-btn {
+  display: inline-flex;
+}
+
+.sidebar-scroll {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 14px 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 8px;
+  min-height: 32px;
+}
+
+.sidebar-section-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+  background-color: var(--bg-subtle);
+}
+
+.sidebar-backup-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   3. Topbar Navigation & Global Search
+   ========================================================================== */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 75;
+  width: 100%;
+  background-color: var(--bg-topbar);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.topbar-inner {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 10px var(--content-padding);
+  min-height: var(--topbar-height);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.topbar-mobile-brand {
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-view-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.topbar-search-wrap {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 420px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   4. Top Exam Countdown Strip
+   ========================================================================== */
+
+.top-exam-banner {
+  width: 100%;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+}
+
+.top-exam-banner-inner {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 8px var(--content-padding);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* ==========================================================================
+   5. Single-DOM Focus Panel (Popover on >= 768px, Full View on < 768px)
+   ========================================================================== */
+
+.focus-panel {
+  position: fixed;
+  top: calc(var(--topbar-height) + 12px);
+  right: 20px;
+  width: min(376px, calc(100vw - 32px));
+  max-height: calc(100dvh - var(--topbar-height) - 28px);
+  overflow-y: auto;
+  z-index: 82;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: 18px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-8px) scale(0.985);
+  transition:
+    opacity var(--duration-normal) ease,
+    transform var(--duration-normal) var(--ease-out),
+    visibility var(--duration-normal) ease;
+}
+
+.focus-panel.is-open,
+.focus-panel.is-active-view {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+/* ==========================================================================
+   6. Mobile Bottom Navigation (< 768px)
+   ========================================================================== */
+
+.bottom-nav {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  background-color: var(--bg-bottom-nav);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+  padding-top: 4px;
+  padding-left: 6px;
+  padding-right: 6px;
+  padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.bottom-nav-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  min-height: 52px;
+  padding: 6px 4px;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+}
+
+.bottom-nav-btn:hover {
+  color: var(--text-primary);
+}
+
+.bottom-nav-btn.is-active {
+  color: var(--brand-primary);
+  background-color: var(--brand-primary-soft);
+}
+
+.bottom-nav-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.bottom-nav-label {
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.bottom-nav-live-dot {
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 16px);
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--brand-emerald);
+  box-shadow: 0 0 0 2px var(--bg-surface-solid);
+}
+
+/* ==========================================================================
+   7. Mobile Breakpoint (< 768px)
+   ========================================================================== */
+
+@media (max-width: 767px) {
+  .topbar-view-tabs {
+    display: none;
+  }
+
+  .topbar-search-wrap {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .btn-label-desktop {
+    display: none;
+  }
+
+  .bottom-nav {
+    display: grid;
+  }
+
+  .main-area {
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 24px);
+  }
+
+  /* Focus Panel becomes an embedded full-width screen inside .main-area on Mobile */
+  .focus-panel {
+    position: static;
+    width: auto;
+    max-width: 100%;
+    max-height: none;
+    margin: var(--content-padding);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    box-shadow: var(--shadow-sm);
+    display: none;
+  }
+
+  .app-layout[data-active-view="focus"] .main-content {
+    display: none;
+  }
+
+  .app-layout[data-active-view="focus"] .focus-panel,
+  .focus-panel.is-active-view,
+  .focus-panel.is-active {
+    display: block;
+  }
+
+  .focus-close-btn {
+    display: none !important;
+  }
+
+  .focus-trigger-btn {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   8. Tablet Breakpoint (768px to 1023px)
+   ========================================================================== */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .topbar-mobile-brand {
+    display: none;
+  }
+
+  .topbar-search-wrap {
+    flex: 1 1 200px;
+    max-width: 300px;
+  }
+}
+
+/* ==========================================================================
+   9. Desktop Breakpoint (>= 1024px) — Sticky Collapsible Sidebar
+   ========================================================================== */
+
+@media (min-width: 1024px) {
+  .app-layout {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    transition: grid-template-columns var(--duration-normal) var(--ease-out);
+  }
+
+  .app-layout.is-collapsed {
+    grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+  }
+
+  .drawer-backdrop,
+  .mobile-menu-btn,
+  .drawer-close-btn,
+  .topbar-mobile-brand,
+  .bottom-nav,
+  .mobile-only-filter {
+    display: none !important;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100dvh;
+    z-index: 40;
+    transform: none !important;
+    box-shadow: none;
+  }
+
+  .sidebar-collapse-btn {
+    display: inline-flex;
+  }
+
+  /* Collapsed Sidebar State (.is-collapsed on #appLayout or #appSidebar) */
+  .app-layout.is-collapsed .brand-text,
+  .app-layout.is-collapsed .sidebar-section-header,
+  .app-layout.is-collapsed .sidebar-label,
+  .app-layout.is-collapsed .sidebar-count,
+  .app-layout.is-collapsed .subject-meta,
+  .app-layout.is-collapsed .subject-edit-btn,
+  .app-layout.is-collapsed .sidebar-progress-card,
+  .app-layout.is-collapsed .sidebar-btn-text,
+  .app-layout.is-collapsed .storage-status-note {
+    display: none !important;
+  }
+
+  .app-layout.is-collapsed .sidebar-header {
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 8px;
+    gap: 8px;
+  }
+
+  .app-layout.is-collapsed .sidebar-scroll {
+    padding: 12px 8px;
+    align-items: center;
+  }
+
+  .app-layout.is-collapsed .sidebar-section,
+  .app-layout.is-collapsed .sidebar-subject-list {
+    width: 100%;
+    align-items: center;
+  }
+
+  .app-layout.is-collapsed .sidebar-nav-item,
+  .app-layout.is-collapsed .sidebar-subject-row {
+    justify-content: center;
+    padding: 10px;
+    width: 48px;
+    min-height: 48px;
+  }
+
+  .app-layout.is-collapsed .sidebar-subject-btn {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .app-layout.is-collapsed .sidebar-footer {
+    padding: 10px 8px;
+    align-items: center;
+  }
+
+  .app-layout.is-collapsed .sidebar-backup-grid {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .app-layout.is-collapsed .sidebar-action-btn {
+    justify-content: center;
+    padding: 10px;
+    width: 48px;
+    margin: 0 auto;
+  }
+}

@@ -1,0 +1,411 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ==========================================================================
+   Study Hub — Design Tokens & Theme System (SkyHope Light / Dark)
+   Indigo (#4f46e5) + Cyan (#06b6d4) + Emerald (#10b981)
+   High-contrast readability, static lightweight backdrop, zero GPU drain
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.84375rem;
+  --text-base: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.65rem;
+  --text-3xl: 2.125rem;
+
+  /* Brand Palette (SkyHope Inspired) */
+  --brand-primary: #4f46e5;
+  --brand-primary-hover: #4338ca;
+  --brand-primary-active: #3730a3;
+  --brand-primary-soft: rgba(79, 70, 229, 0.10);
+  --brand-primary-border: rgba(79, 70, 229, 0.28);
+
+  --brand-cyan: #06b6d4;
+  --brand-cyan-hover: #0891b2;
+  --brand-cyan-soft: rgba(6, 182, 212, 0.12);
+  --brand-cyan-border: rgba(6, 182, 212, 0.30);
+
+  --brand-emerald: #10b981;
+  --brand-emerald-hover: #059669;
+  --brand-emerald-soft: rgba(16, 185, 129, 0.12);
+  --brand-emerald-border: rgba(16, 185, 129, 0.30);
+
+  --brand-amber: #f59e0b;
+  --brand-amber-soft: rgba(245, 158, 11, 0.14);
+  --brand-amber-border: rgba(245, 158, 11, 0.36);
+
+  --brand-danger: #e11d48;
+  --brand-danger-hover: #be123c;
+  --brand-danger-soft: rgba(225, 29, 72, 0.10);
+  --brand-danger-border: rgba(225, 29, 72, 0.28);
+
+  /* Surfaces & Static Background */
+  --bg-app: #f4f7fb;
+  --bg-mesh:
+    radial-gradient(circle at 12% 8%, rgba(79, 70, 229, 0.075) 0%, transparent 42%),
+    radial-gradient(circle at 88% 6%, rgba(6, 182, 212, 0.075) 0%, transparent 38%),
+    radial-gradient(circle at 50% 96%, rgba(16, 185, 129, 0.05) 0%, transparent 44%);
+  --bg-surface: rgba(255, 255, 255, 0.92);
+  --bg-surface-solid: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #eef2f8;
+  --bg-subtle-hover: #e2e8f0;
+  --bg-hover: rgba(79, 70, 229, 0.055);
+  --bg-topbar: rgba(255, 255, 255, 0.88);
+  --bg-sidebar: rgba(255, 255, 255, 0.95);
+  --bg-bottom-nav: rgba(255, 255, 255, 0.94);
+  --bg-input: #ffffff;
+  --bg-backdrop: rgba(15, 23, 42, 0.46);
+
+  /* Text Hierarchy (WCAG AA+ Contrast) */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-on-brand: #ffffff;
+
+  /* Borders & Shadows */
+  --border-subtle: rgba(148, 163, 184, 0.28);
+  --border-strong: rgba(100, 116, 139, 0.42);
+  --border-focus: #4f46e5;
+  --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.22);
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.055), 0 1px 2px rgba(15, 23, 42, 0.035);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 9999px;
+
+  /* Spacing & Ergonomic Sizing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --touch-min: 44px;
+  --topbar-height: 64px;
+  --bottom-nav-height: 62px;
+  --sidebar-width: 276px;
+  --sidebar-collapsed-width: 78px;
+  --content-max-width: 1440px;
+  --content-padding: 20px;
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+
+  /* 8 Resource Format Badge Colors (StudyStore.RESOURCE_TYPES) */
+  --type-folder-fg: #b45309;
+  --type-folder-bg: rgba(245, 158, 11, 0.14);
+  --type-folder-border: rgba(245, 158, 11, 0.32);
+
+  --type-pdf-fg: #dc2626;
+  --type-pdf-bg: rgba(239, 68, 68, 0.12);
+  --type-pdf-border: rgba(239, 68, 68, 0.28);
+
+  --type-doc-fg: #1d4ed8;
+  --type-doc-bg: rgba(37, 99, 235, 0.11);
+  --type-doc-border: rgba(37, 99, 235, 0.28);
+
+  --type-sheet-fg: #15803d;
+  --type-sheet-bg: rgba(22, 163, 74, 0.12);
+  --type-sheet-border: rgba(22, 163, 74, 0.28);
+
+  --type-slide-fg: #c2410c;
+  --type-slide-bg: rgba(234, 88, 12, 0.12);
+  --type-slide-border: rgba(234, 88, 12, 0.28);
+
+  --type-youtube-fg: #b91c1c;
+  --type-youtube-bg: rgba(220, 38, 38, 0.12);
+  --type-youtube-border: rgba(220, 38, 38, 0.28);
+
+  --type-github-fg: #1e293b;
+  --type-github-bg: rgba(51, 65, 85, 0.11);
+  --type-github-border: rgba(51, 65, 85, 0.28);
+
+  --type-web-fg: #0e7490;
+  --type-web-bg: rgba(8, 145, 178, 0.12);
+  --type-web-border: rgba(8, 145, 178, 0.28);
+
+  /* 3 Learning Status Colors (StudyStore.STATUS_META) */
+  --status-todo-fg: #475569;
+  --status-todo-bg: rgba(100, 116, 139, 0.12);
+  --status-todo-border: rgba(100, 116, 139, 0.30);
+
+  --status-studying-fg: #b45309;
+  --status-studying-bg: rgba(245, 158, 11, 0.16);
+  --status-studying-border: rgba(245, 158, 11, 0.38);
+
+  --status-done-fg: #047857;
+  --status-done-bg: rgba(16, 185, 129, 0.15);
+  --status-done-border: rgba(16, 185, 129, 0.38);
+
+  /* 3 Exam Urgency Levels + Past (StudyStore exam.urgency) */
+  --urgency-urgent-fg: #be123c;
+  --urgency-urgent-bg: rgba(244, 63, 94, 0.09);
+  --urgency-urgent-soft: rgba(244, 63, 94, 0.15);
+  --urgency-urgent-border: rgba(244, 63, 94, 0.38);
+  --urgency-urgent-accent: #e11d48;
+
+  --urgency-warning-fg: #b45309;
+  --urgency-warning-bg: rgba(245, 158, 11, 0.09);
+  --urgency-warning-soft: rgba(245, 158, 11, 0.16);
+  --urgency-warning-border: rgba(245, 158, 11, 0.38);
+  --urgency-warning-accent: #d97706;
+
+  --urgency-calm-fg: #0f766e;
+  --urgency-calm-bg: rgba(6, 182, 212, 0.08);
+  --urgency-calm-soft: rgba(6, 182, 212, 0.15);
+  --urgency-calm-border: rgba(6, 182, 212, 0.34);
+  --urgency-calm-accent: #0891b2;
+
+  --urgency-past-fg: #64748b;
+  --urgency-past-bg: rgba(148, 163, 184, 0.09);
+  --urgency-past-border: rgba(148, 163, 184, 0.25);
+
+  /* Pinned Accent */
+  --pinned-border: rgba(245, 158, 11, 0.55);
+  --pinned-glow: 0 6px 20px rgba(245, 158, 11, 0.10);
+}
+
+/* ==========================================================================
+   Dark Mode Theme ([data-theme="dark"])
+   ========================================================================== */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --brand-primary: #6366f1;
+  --brand-primary-hover: #818cf8;
+  --brand-primary-active: #4f46e5;
+  --brand-primary-soft: rgba(99, 102, 241, 0.18);
+  --brand-primary-border: rgba(129, 140, 248, 0.36);
+
+  --brand-cyan: #22d3ee;
+  --brand-cyan-hover: #06b6d4;
+  --brand-cyan-soft: rgba(34, 211, 238, 0.15);
+  --brand-cyan-border: rgba(34, 211, 238, 0.32);
+
+  --brand-emerald: #34d399;
+  --brand-emerald-hover: #10b981;
+  --brand-emerald-soft: rgba(52, 211, 153, 0.15);
+  --brand-emerald-border: rgba(52, 211, 153, 0.32);
+
+  --brand-amber: #fbbf24;
+  --brand-amber-soft: rgba(251, 191, 36, 0.16);
+  --brand-amber-border: rgba(251, 191, 36, 0.36);
+
+  --brand-danger: #fb7185;
+  --brand-danger-hover: #f43f5e;
+  --brand-danger-soft: rgba(251, 113, 133, 0.16);
+  --brand-danger-border: rgba(251, 113, 133, 0.34);
+
+  --bg-app: #0b1120;
+  --bg-mesh:
+    radial-gradient(circle at 14% 8%, rgba(99, 102, 241, 0.13) 0%, transparent 40%),
+    radial-gradient(circle at 86% 6%, rgba(6, 182, 212, 0.10) 0%, transparent 36%),
+    radial-gradient(circle at 50% 96%, rgba(16, 185, 129, 0.07) 0%, transparent 44%);
+  --bg-surface: rgba(17, 24, 39, 0.92);
+  --bg-surface-solid: #111827;
+  --bg-elevated: #1e293b;
+  --bg-subtle: #172033;
+  --bg-subtle-hover: #24314a;
+  --bg-hover: rgba(99, 102, 241, 0.12);
+  --bg-topbar: rgba(15, 23, 42, 0.88);
+  --bg-sidebar: rgba(15, 23, 42, 0.96);
+  --bg-bottom-nav: rgba(15, 23, 42, 0.95);
+  --bg-input: #0f172a;
+  --bg-backdrop: rgba(2, 6, 23, 0.68);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-on-brand: #ffffff;
+
+  --border-subtle: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(148, 163, 184, 0.32);
+  --border-focus: #818cf8;
+  --focus-ring: 0 0 0 3px rgba(129, 140, 248, 0.28);
+
+  --shadow-xs: 0 1px 2px rgba(2, 6, 23, 0.32);
+  --shadow-sm: 0 3px 10px rgba(2, 6, 23, 0.36);
+  --shadow-md: 0 10px 26px rgba(2, 6, 23, 0.45);
+  --shadow-lg: 0 20px 48px rgba(2, 6, 23, 0.62);
+
+  /* Dark Mode Resource Type Badges */
+  --type-folder-fg: #fbbf24;
+  --type-folder-bg: rgba(245, 158, 11, 0.18);
+  --type-folder-border: rgba(251, 191, 36, 0.34);
+
+  --type-pdf-fg: #fca5a5;
+  --type-pdf-bg: rgba(239, 68, 68, 0.18);
+  --type-pdf-border: rgba(248, 113, 113, 0.34);
+
+  --type-doc-fg: #93c5fd;
+  --type-doc-bg: rgba(59, 130, 246, 0.18);
+  --type-doc-border: rgba(96, 165, 250, 0.34);
+
+  --type-sheet-fg: #86efac;
+  --type-sheet-bg: rgba(34, 197, 94, 0.18);
+  --type-sheet-border: rgba(74, 222, 128, 0.34);
+
+  --type-slide-fg: #fdba74;
+  --type-slide-bg: rgba(249, 115, 22, 0.18);
+  --type-slide-border: rgba(251, 146, 60, 0.34);
+
+  --type-youtube-fg: #fda4af;
+  --type-youtube-bg: rgba(244, 63, 94, 0.18);
+  --type-youtube-border: rgba(251, 113, 133, 0.34);
+
+  --type-github-fg: #e2e8f0;
+  --type-github-bg: rgba(148, 163, 184, 0.18);
+  --type-github-border: rgba(203, 213, 225, 0.32);
+
+  --type-web-fg: #67e8f9;
+  --type-web-bg: rgba(6, 182, 212, 0.18);
+  --type-web-border: rgba(34, 211, 238, 0.34);
+
+  /* Dark Mode Learning Statuses */
+  --status-todo-fg: #cbd5e1;
+  --status-todo-bg: rgba(148, 163, 184, 0.16);
+  --status-todo-border: rgba(148, 163, 184, 0.30);
+
+  --status-studying-fg: #fcd34d;
+  --status-studying-bg: rgba(245, 158, 11, 0.20);
+  --status-studying-border: rgba(251, 191, 36, 0.38);
+
+  --status-done-fg: #6ee7b7;
+  --status-done-bg: rgba(16, 185, 129, 0.20);
+  --status-done-border: rgba(52, 211, 153, 0.38);
+
+  /* Dark Mode Exam Urgency */
+  --urgency-urgent-fg: #fda4af;
+  --urgency-urgent-bg: rgba(244, 63, 94, 0.14);
+  --urgency-urgent-soft: rgba(244, 63, 94, 0.22);
+  --urgency-urgent-border: rgba(251, 113, 133, 0.40);
+  --urgency-urgent-accent: #fb7185;
+
+  --urgency-warning-fg: #fcd34d;
+  --urgency-warning-bg: rgba(245, 158, 11, 0.14);
+  --urgency-warning-soft: rgba(245, 158, 11, 0.22);
+  --urgency-warning-border: rgba(251, 191, 36, 0.40);
+  --urgency-warning-accent: #fbbf24;
+
+  --urgency-calm-fg: #5eead4;
+  --urgency-calm-bg: rgba(20, 184, 166, 0.13);
+  --urgency-calm-soft: rgba(20, 184, 166, 0.22);
+  --urgency-calm-border: rgba(45, 212, 191, 0.36);
+  --urgency-calm-accent: #2dd4bf;
+
+  --urgency-past-fg: #94a3b8;
+  --urgency-past-bg: rgba(51, 65, 85, 0.35);
+  --urgency-past-border: rgba(148, 163, 184, 0.22);
+
+  --pinned-border: rgba(251, 191, 36, 0.52);
+  --pinned-glow: 0 6px 22px rgba(251, 191, 36, 0.12);
+}
+
+/* ==========================================================================
+   Responsive Token Scaling & Base Reset
+   ========================================================================== */
+
+@media (max-width: 767px) {
+  :root {
+    --content-padding: 14px;
+    --text-2xl: 1.375rem;
+    --text-3xl: 1.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --content-padding: 24px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--text-primary);
+  background-color: var(--bg-app);
+  background-image: var(--bg-mesh);
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.is-hidden,
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
