@@ -155,6 +155,21 @@ window.DEFAULT_STUDY_DATA = {
       updatedAt: '2026-11-28T13:24:00.000Z'
     },
     {
+      id: 'res-ee2025-drive',
+      subjectId: 'sub-ee2025',
+      title: 'Thực tập Điện 1 — Thư mục Học liệu Google Drive (HK261)',
+      url: 'https://drive.google.com/drive/folders/1PFO22WG6DwkULfc1660KjsOPx4BXWZAw',
+      type: 'folder',
+      tags: ['HK261', 'EE2025', 'thực tập', 'Drive'],
+      note: 'Thư mục Google Drive lưu hướng dẫn thực hành, sơ đồ đấu nối và tài liệu báo cáo Thực tập Điện 1 (Nhóm L02).',
+      checklist: [
+        { id: 'chk-ttd1-1', text: 'Đọc quy định an toàn điện & sơ đồ mạch trước buổi thực tập' },
+        { id: 'chk-ttd1-2', text: 'Hoàn thiện báo cáo & tổng kết Thực tập Điện 1' }
+      ],
+      createdAt: '2026-11-28T13:25:00.000Z',
+      updatedAt: '2026-11-28T13:25:00.000Z'
+    },
+    {
       id: 'res-ee2019-pid-yt',
       subjectId: 'sub-ee2019',
       title: 'Video Trực quan Bộ điều khiển PID & Ổn định Hệ thống (Brian Douglas)',
@@ -394,6 +409,7 @@ window.DEFAULT_STUDY_DATA = {
       'res-ee2021-drive': 'studying',
       'res-ee3029-drive': 'studying',
       'res-sp1035-drive': 'studying',
+      'res-ee2025-drive': 'studying',
       'res-ee2019-pid-yt': 'todo'
     },
     pinnedIds: [
@@ -402,7 +418,8 @@ window.DEFAULT_STUDY_DATA = {
       'res-ee2019-drive',
       'res-ee2021-drive',
       'res-ee3029-drive',
-      'res-sp1035-drive'
+      'res-sp1035-drive',
+      'res-ee2025-drive'
     ],
     lastOpenedMap: {},
     checklistDone: {},
