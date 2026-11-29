@@ -238,6 +238,30 @@ window.DEFAULT_STUDY_DATA = {
       updatedAt: '2026-11-28T13:52:00.000Z'
     },
     {
+      id: 'res-skill-tudonghoa',
+      subjectId: 'sub-skill',
+      title: 'Tài liệu điện Tự Động Hóa — Google Drive',
+      url: 'https://drive.google.com/drive/folders/1kMNik58QEGpwOiDsRvHz74CjlGnoXHEg',
+      type: 'folder',
+      tags: ['tự động hóa', 'điện', 'Drive'],
+      note: 'Tổng hợp tài liệu ngành điện và tự động hóa.',
+      checklist: [],
+      createdAt: '2026-11-29T03:55:00.000Z',
+      updatedAt: '2026-11-29T03:55:00.000Z'
+    },
+    {
+      id: 'res-skill-cppoop',
+      subjectId: 'sub-skill',
+      title: 'Hướng đối tượng C++ — Google Drive',
+      url: 'https://drive.google.com/drive/folders/12VA9oAtAolPLmlnZpG-gQj1t1U-WPqfh',
+      type: 'folder',
+      tags: ['C++', 'OOP', 'lập trình', 'Drive'],
+      note: 'Tài liệu lập trình hướng đối tượng với C++ (class, kế thừa, đa hình, template).',
+      checklist: [],
+      createdAt: '2026-11-29T03:56:00.000Z',
+      updatedAt: '2026-11-29T03:56:00.000Z'
+    },
+    {
       id: 'res-misc-tailieu',
       subjectId: 'sub-skill',
       title: 'Tài liệu leak được — Google Drive',
@@ -622,7 +646,9 @@ window.DEFAULT_STUDY_DATA = {
       'res-skill-kysudien': 'todo',
       'res-skill-c28tech': 'todo',
       'res-skill-tiaportal15': 'todo',
-      'res-misc-tailieu': 'todo'
+      'res-misc-tailieu': 'todo',
+      'res-skill-tudonghoa': 'todo',
+      'res-skill-cppoop': 'todo'
     },
     pinnedIds: [
       'res-ge1013-drive',
