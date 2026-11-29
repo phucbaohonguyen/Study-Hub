@@ -7,7 +7,7 @@
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'study_hub_state_hk261_v7';
+  const STORAGE_KEY = 'study_hub_state_hk261_v8';
 
   const RESOURCE_TYPES = Object.freeze({
     folder: Object.freeze({

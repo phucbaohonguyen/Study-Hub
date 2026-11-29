@@ -239,7 +239,7 @@ window.DEFAULT_STUDY_DATA = {
     },
     {
       id: 'res-misc-tailieu',
-      subjectId: '',
+      subjectId: 'sub-skill',
       title: 'Tài liệu leak được — Google Drive',
       url: 'https://drive.google.com/drive/folders/1fq1deTlBSMiTvpw2LBTYY1tTSvk45vrx',
       type: 'folder',
