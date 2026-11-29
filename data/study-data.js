@@ -238,6 +238,18 @@ window.DEFAULT_STUDY_DATA = {
       updatedAt: '2026-11-28T13:52:00.000Z'
     },
     {
+      id: 'res-misc-tailieu',
+      subjectId: '',
+      title: 'Tài liệu leak được — Google Drive',
+      url: 'https://drive.google.com/drive/folders/1fq1deTlBSMiTvpw2LBTYY1tTSvk45vrx',
+      type: 'folder',
+      tags: ['tổng hợp', 'Drive'],
+      note: 'Thư mục tài liệu tổng hợp chưa phân loại theo môn.',
+      checklist: [],
+      createdAt: '2026-11-29T03:30:00.000Z',
+      updatedAt: '2026-11-29T03:30:00.000Z'
+    },
+    {
       id: 'res-skill-tiaportal15',
       subjectId: 'sub-skill',
       title: 'THINH — TIA Portal V15 (PLC Siemens) — Google Drive',
@@ -609,7 +621,8 @@ window.DEFAULT_STUDY_DATA = {
       'res-skill-espidf': 'todo',
       'res-skill-kysudien': 'todo',
       'res-skill-c28tech': 'todo',
-      'res-skill-tiaportal15': 'todo'
+      'res-skill-tiaportal15': 'todo',
+      'res-misc-tailieu': 'todo'
     },
     pinnedIds: [
       'res-ge1013-drive',
