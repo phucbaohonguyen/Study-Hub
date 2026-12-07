@@ -238,6 +238,18 @@ window.DEFAULT_STUDY_DATA = {
       updatedAt: '2026-11-28T13:52:00.000Z'
     },
     {
+      id: 'res-skill-plcvideo',
+      subjectId: 'sub-skill',
+      title: 'Video Khóa học PLC Online (9/2026) — Google Drive',
+      url: 'https://drive.google.com/drive/folders/1W6YoyYyV-DA4AvaUEHuqGk1fcu2d6Qne',
+      type: 'folder',
+      tags: ['PLC', 'video', 'khóa học', 'Drive'],
+      note: 'Video bài giảng khóa học PLC online khai giảng tháng 9/2026.',
+      checklist: [],
+      createdAt: '2026-12-07T03:20:00.000Z',
+      updatedAt: '2026-12-07T03:20:00.000Z'
+    },
+    {
       id: 'res-skill-tudonghoa',
       subjectId: 'sub-skill',
       title: 'Tài liệu điện Tự Động Hóa — Google Drive',
@@ -648,6 +660,7 @@ window.DEFAULT_STUDY_DATA = {
       'res-skill-tiaportal15': 'todo',
       'res-misc-tailieu': 'todo',
       'res-skill-tudonghoa': 'todo',
+      'res-skill-plcvideo': 'todo',
       'res-skill-cppoop': 'todo'
     },
     pinnedIds: [
