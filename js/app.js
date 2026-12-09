@@ -507,19 +507,8 @@
   // ============================================================================
 
   function countTodayClasses() {
-    if (!global.StudyStore) return 0;
-    var todayInfo = global.StudyStore.getIsoWeekInfo(new Date());
-    var slots = global.StudyStore.getTimetable();
-    var count = 0;
-    for (var i = 0; i < slots.length; i++) {
-      var s = slots[i];
-      if (s.day === todayInfo.day) {
-        if (!Array.isArray(s.weeks) || s.weeks.length === 0 || s.weeks.indexOf(todayInfo.week) >= 0) {
-          count++;
-        }
-      }
-    }
-    return count;
+    if (!global.StudyStore || typeof global.StudyStore.getSlotsForDate !== 'function') return 0;
+    return global.StudyStore.getSlotsForDate(new Date()).length;
   }
 
   function refreshGlobalBadgesAndStats() {

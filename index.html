@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Study Hub">
-  <title>Study Hub — Bảo Phúc (HK261)</title>
+  <title>Study Hub — Bảo Phúc (HK261 • HK262)</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%2296%22%20fill%3D%22%234f46e5%22%2F%3E%3Cpath%20d%3D%22M256%20176C240%20156%20216%20144%20188%20144H140C126.7%20144%20116%20154.7%20116%20168V344C116%20357.3%20126.7%20368%20140%20368H196C220%20368%20242%20378%20256%20394Z%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M256%20176C272%20156%20296%20144%20324%20144H372C385.3%20144%20396%20154.7%20396%20168V344C396%20357.3%20385.3%20368%20372%20368H316C292%20368%20270%20378%20256%20394Z%22%20fill%3D%22%23e0e7ff%22%2F%3E%3Cpath%20d%3D%22M256%20174V392%22%20stroke%3D%22%234f46e5%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M150%20210H222M150%20252H222M150%20294H202M290%20252H362M290%20294H342%22%20stroke%3D%22%236366f1%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M332%20144H364V224L348%20210L332%20224Z%22%20fill%3D%22%23fbbf24%22%2F%3E%3C%2Fsvg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%2296%22%20fill%3D%22%234f46e5%22%2F%3E%3Cpath%20d%3D%22M256%20176C240%20156%20216%20144%20188%20144H140C126.7%20144%20116%20154.7%20116%20168V344C116%20357.3%20126.7%20368%20140%20368H196C220%20368%20242%20378%20256%20394Z%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M256%20176C272%20156%20296%20144%20324%20144H372C385.3%20144%20396%20154.7%20396%20168V344C396%20357.3%20385.3%20368%20372%20368H316C292%20368%20270%20378%20256%20394Z%22%20fill%3D%22%23e0e7ff%22%2F%3E%3Cpath%20d%3D%22M256%20174V392%22%20stroke%3D%22%234f46e5%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M150%20210H222M150%20252H222M150%20294H202M290%20252H362M290%20294H342%22%20stroke%3D%22%236366f1%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M332%20144H364V224L348%20210L332%20224Z%22%20fill%3D%22%23fbbf24%22%2F%3E%3C%2Fsvg%3E">
@@ -46,7 +46,7 @@
           </span>
           <span class="brand-text">
             <span class="brand-title">Study Hub</span>
-            <span class="brand-subtitle">Bảo Phúc • HK261 (BK)</span>
+            <span class="brand-subtitle">Bảo Phúc • HK261 &amp; HK262</span>
           </span>
         </a>
 
@@ -406,6 +406,10 @@
               <button type="button" id="btnToggleAllWeeks" class="btn btn-outline btn-sm" aria-pressed="false">
                 🗓️ Tất cả tuần
               </button>
+              <select id="timetableSemesterFilter" class="form-select btn-sm" style="width: auto; font-weight: 600;" aria-label="Chọn học kỳ thời khóa biểu">
+                <option value="HK262">HK262 (HK2 26-27)</option>
+                <option value="HK261">HK261 (HK1 26-27)</option>
+              </select>
               <select id="timetableCampusFilter" class="form-select btn-sm" style="width: auto;" aria-label="Lọc theo cơ sở học">
                 <option value="all">Mọi cơ sở</option>
                 <option value="CS1">Cơ sở 1 (LTK)</option>
@@ -1111,6 +1115,26 @@
       <form id="slotForm" novalidate>
         <div class="modal-body">
           <input type="hidden" id="slotFormId">
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="slotFormSemester">Học kỳ</label>
+              <select id="slotFormSemester" class="form-select">
+                <option value="HK262">HK262 (HK2 2026–2027)</option>
+                <option value="HK261">HK261 (HK1 2026–2027)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="slotFormSessionType">Hình thức buổi học</label>
+              <select id="slotFormSessionType" class="form-select">
+                <option value="LT">LT — Lý thuyết</option>
+                <option value="BT/TN">BT/TN — Bài tập / Thí nghiệm</option>
+                <option value="SHSV">SHSV — Sinh hoạt sinh viên</option>
+                <option value="PENDING">⏳ Chờ phân lịch</option>
+              </select>
+            </div>
+          </div>
 
           <div class="form-field">
             <label class="form-label" for="slotFormSubject">Liên kết môn học có sẵn</label>

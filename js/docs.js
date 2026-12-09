@@ -87,16 +87,33 @@
   function populateSelectWithSubjects(selectEl, defaultLabel, subjects) {
     if (!selectEl) return;
     var previousValue = selectEl.value;
-    var html = '<option value="">' + escapeHtml(defaultLabel) + '</option>';
+    var groups = { HK262: [], HK261: [], OTHER: [] };
     for (var i = 0; i < subjects.length; i++) {
       var s = subjects[i];
-      html +=
-        '<option value="' +
-        escapeHtml(s.id) +
-        '">' +
-        escapeHtml(formatSubjectOptionText(s)) +
-        '</option>';
+      if (s.semester === 'HK262') groups.HK262.push(s);
+      else if (s.semester === 'HK261') groups.HK261.push(s);
+      else groups.OTHER.push(s);
     }
+
+    var renderGroup = function (label, items) {
+      if (!items.length) return '';
+      var out = '<optgroup label="' + escapeHtml(label) + '">';
+      for (var j = 0; j < items.length; j++) {
+        out +=
+          '<option value="' +
+          escapeHtml(items[j].id) +
+          '">' +
+          escapeHtml(formatSubjectOptionText(items[j])) +
+          '</option>';
+      }
+      out += '</optgroup>';
+      return out;
+    };
+
+    var html = '<option value="">' + escapeHtml(defaultLabel) + '</option>';
+    html += renderGroup('HK262 — Học kỳ 2 (26-27)', groups.HK262);
+    html += renderGroup('HK261 — Học kỳ 1 (26-27)', groups.HK261);
+    html += renderGroup('Khóa học & Kỹ năng', groups.OTHER);
     selectEl.innerHTML = html;
 
     if (
@@ -125,20 +142,26 @@
         '<option value="pinned">⭐ Đã ghim quan trọng (' + counts.pinned + ')</option>' +
         '<option value="recent">🕒 Mở gần đây (' + counts.recent + ')</option>';
 
-      if (subjects.length > 0) {
-        baseHtml += '<optgroup label="Môn học">';
-        for (var i = 0; i < subjects.length; i++) {
-          var sub = subjects[i];
+      var renderMobileGroup = function (label, items) {
+        if (!items.length) return '';
+        var out = '<optgroup label="' + escapeHtml(label) + '">';
+        for (var j = 0; j < items.length; j++) {
+          var sub = items[j];
           var subCount = counts.bySubject[sub.id] || 0;
-          baseHtml +=
+          out +=
             '<option value="' +
             escapeHtml(sub.id) +
             '">' +
             escapeHtml(formatSubjectOptionText(sub) + ' (' + subCount + ')') +
             '</option>';
         }
-        baseHtml += '</optgroup>';
-      }
+        out += '</optgroup>';
+        return out;
+      };
+
+      baseHtml += renderMobileGroup('HK262 — Học kỳ 2 (26-27)', subjects.filter(function (s) { return s.semester === 'HK262'; }));
+      baseHtml += renderMobileGroup('HK261 — Học kỳ 1 (26-27)', subjects.filter(function (s) { return s.semester === 'HK261'; }));
+      baseHtml += renderMobileGroup('Khóa học & Kỹ năng', subjects.filter(function (s) { return s.semester !== 'HK262' && s.semester !== 'HK261'; }));
 
       mobileSelect.innerHTML = baseHtml;
       var validNav =
@@ -193,15 +216,13 @@
         listContainer.innerHTML =
           '<div style="padding:8px;font-size:var(--text-xs);color:var(--text-muted);text-align:center;">Chưa có môn học nào. Nhấn "＋ Thêm" để tạo mới.</div>';
       } else {
-        var rowsHtml = '';
-        for (var i = 0; i < subjects.length; i++) {
-          var sub = subjects[i];
+        var buildSubjectRow = function (sub) {
           var isActive = filterState.navFilter === sub.id;
           var safeColor = sanitizeColor(sub.color);
           var subCount = counts.bySubject[sub.id] || 0;
           var fullLabel = (sub.code ? sub.code + ' — ' : '') + sub.name;
 
-          rowsHtml +=
+          return (
             '<div class="sidebar-subject-row' +
             (isActive ? ' is-active' : '') +
             '" role="listitem" style="--subject-color: ' +
@@ -235,8 +256,30 @@
             '" aria-label="' +
             escapeHtml('Chỉnh sửa môn ' + sub.name) +
             '" title="Chỉnh sửa môn học">✏️</button>' +
+            '</div>'
+          );
+        };
+
+        var secHk262 = subjects.filter(function (s) { return s.semester === 'HK262'; });
+        var secHk261 = subjects.filter(function (s) { return s.semester === 'HK261'; });
+        var secOther = subjects.filter(function (s) { return s.semester !== 'HK262' && s.semester !== 'HK261'; });
+
+        var renderSubSection = function (label, items) {
+          if (!items.length) return '';
+          var out =
+            '<div class="sidebar-section-title" style="padding:8px 8px 3px;font-size:0.68rem;letter-spacing:0.04em;">' +
+            escapeHtml(label) +
             '</div>';
-        }
+          for (var j = 0; j < items.length; j++) {
+            out += buildSubjectRow(items[j]);
+          }
+          return out;
+        };
+
+        var rowsHtml =
+          renderSubSection('HK262 • Học kỳ 2 (26-27)', secHk262) +
+          renderSubSection('HK261 • Học kỳ 1 (26-27)', secHk261) +
+          renderSubSection('Tự học & Kỹ năng', secOther);
         listContainer.innerHTML = rowsHtml;
       }
     }

@@ -9,6 +9,8 @@
   var initialized = false;
 
   // Timetable state
+  var activeSemester = 'HK262';
+  var academicWeek = 1;
   var viewIsoYear = 2026;
   var viewWeek = 1;
   var selectedDay = 2;
@@ -100,8 +102,21 @@
   // 1. TIMETABLE RENDERING (#viewTimetable)
   // ============================================================================
 
+  function getActiveSemesterMeta() {
+    if (!global.StudyStore || typeof global.StudyStore.getSemesterById !== 'function') return null;
+    return global.StudyStore.getSemesterById(activeSemester);
+  }
+
   function stepIsoWeek(deltaWeeks) {
     if (!global.StudyStore) return;
+    var sem = getActiveSemesterMeta();
+    if (sem && sem.weekMode === 'academic') {
+      var maxW = sem.maxWeeks || 18;
+      academicWeek = Math.max(1, Math.min(maxW, academicWeek + deltaWeeks));
+      showAllWeeks = false;
+      renderTimetable();
+      return;
+    }
     var dates = global.StudyStore.getWeekDates(viewIsoYear, viewWeek);
     var monday = dates[0].date;
     var targetDate = new Date(
@@ -119,23 +134,54 @@
   function jumpToTodayWeek() {
     if (!global.StudyStore) return;
     var today = global.StudyStore.getIsoWeekInfo(new Date());
-    viewIsoYear = today.isoYear;
-    viewWeek = today.week;
+    var sem = getActiveSemesterMeta();
     selectedDay = today.day;
     showAllWeeks = false;
+
+    if (sem && sem.weekMode === 'academic') {
+      if (sem.week1Monday) {
+        var parts = sem.week1Monday.split('-').map(Number);
+        var w1Utc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+        var nowD = new Date();
+        var todayUtc = Date.UTC(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());
+        var diffDays = Math.floor((todayUtc - w1Utc) / 86400000);
+        if (diffDays >= 0) {
+          academicWeek = Math.min(sem.maxWeeks || 18, Math.floor(diffDays / 7) + 1);
+        } else {
+          academicWeek = 1;
+        }
+      } else {
+        academicWeek = 1;
+      }
+      renderTimetable();
+      return;
+    }
+
+    viewIsoYear = today.isoYear;
+    viewWeek = today.week;
     renderTimetable();
   }
 
   function slotMatchesActiveWeek(slot) {
     if (showAllWeeks) return true;
     if (!Array.isArray(slot.weeks) || slot.weeks.length === 0) return true;
-    return slot.weeks.indexOf(viewWeek) >= 0;
+    var sem = getActiveSemesterMeta();
+    var targetWeek = (sem && sem.weekMode === 'academic') ? academicWeek : viewWeek;
+    return slot.weeks.indexOf(targetWeek) >= 0;
   }
 
   function buildSlotCardHtml(slot) {
     var subColor = sanitizeColor(slot.subject ? slot.subject.color : '#4f46e5');
     var campusClass = slot.campus === 'CS2' ? 'campus-cs2' : 'campus-cs1';
-    var timeLabel = slot.time || (slot.day === null ? 'Lịch linh hoạt' : 'Cả buổi');
+    var timeLabel = slot.time || (slot.day === null ? 'Chờ phân lịch' : 'Cả buổi');
+    var sType = slot.sessionType || (slot.day === null ? 'PENDING' : 'LT');
+    var typeBadgeStyle = sType === 'BT/TN'
+      ? 'background:rgba(217,119,6,0.14);color:#b45309;'
+      : (sType === 'PENDING'
+        ? 'background:rgba(124,58,237,0.14);color:#6d28d9;'
+        : (sType === 'SHSV'
+          ? 'background:rgba(100,116,139,0.15);color:var(--text-secondary);'
+          : 'background:rgba(79,70,229,0.12);color:var(--brand-primary);'));
 
     return (
       '<article class="slot-card" style="--subject-color: ' +
@@ -147,9 +193,14 @@
       '<span class="slot-time-badge">' +
       escapeHtml(timeLabel) +
       '</span>' +
+      '<span style="display:inline-flex;align-items:center;gap:4px;">' +
+      '<span class="badge mono" style="padding:2px 6px;font-size:0.65rem;' + typeBadgeStyle + '">' +
+      escapeHtml(sType === 'PENDING' ? '⏳ Pending' : sType) +
+      '</span>' +
       (slot.periods
         ? '<span class="slot-periods">Tiết ' + escapeHtml(slot.periods) + '</span>'
         : '') +
+      '</span>' +
       '</div>' +
       '<h3 class="slot-title">' +
       escapeHtml(slot.name) +
@@ -157,6 +208,7 @@
       '<div class="slot-code-line">' +
       escapeHtml(slot.code || 'HỌC PHẦN') +
       (slot.group ? ' • Nhóm ' + escapeHtml(slot.group) : '') +
+      (slot.credits ? ' • ' + slot.credits + ' TC' : '') +
       '</div>' +
       '<div class="slot-location-row">' +
       '<span class="campus-badge ' +
@@ -171,6 +223,9 @@
           '</span>'
         : '') +
       '</div>' +
+      (slot.lecturer
+        ? '<p class="slot-note" style="color:var(--text-secondary);">👤 GV: ' + escapeHtml(slot.lecturer) + '</p>'
+        : '') +
       (slot.note ? '<p class="slot-note">' + escapeHtml(slot.note) + '</p>' : '') +
       '<div class="slot-card-actions">' +
       '<button type="button" class="btn btn-xs btn-soft" data-slot-action="docs" data-slot-id="' +
@@ -189,14 +244,15 @@
     );
   }
 
-  function renderTodayBanner(allSlots) {
+  function renderTodayBanner() {
     if (!global.StudyStore) return;
     var titleEl = byId('todayBannerTitle');
     var metaEl = byId('todayBannerMeta');
     var slotsWrap = byId('todayBannerSlots');
     if (!slotsWrap) return;
 
-    var realToday = global.StudyStore.getIsoWeekInfo(new Date());
+    var now = new Date();
+    var realToday = global.StudyStore.getIsoWeekInfo(now);
     var realWeekDates = global.StudyStore.getWeekDates(realToday.isoYear, realToday.week);
     var todayDateItem = realWeekDates.find(function (d) {
       return d.day === realToday.day;
@@ -215,11 +271,9 @@
       metaEl.textContent = 'Tuần ISO ' + pad2(realToday.week);
     }
 
-    var todaySlots = allSlots
-      .filter(function (s) {
-        if (s.day !== realToday.day) return false;
-        return !Array.isArray(s.weeks) || s.weeks.length === 0 || s.weeks.indexOf(realToday.week) >= 0;
-      })
+    var todaySlots = (typeof global.StudyStore.getSlotsForDate === 'function'
+      ? global.StudyStore.getSlotsForDate(now)
+      : [])
       .sort(function (a, b) {
         return extractSlotSortOrder(a) - extractSlotSortOrder(b);
       });
@@ -260,17 +314,41 @@
   function renderTimetable() {
     if (!global.StudyStore) return;
 
-    var allSlots = global.StudyStore.getTimetable();
-    renderTodayBanner(allSlots);
+    var semSelect = byId('timetableSemesterFilter');
+    if (semSelect && semSelect.value !== activeSemester) {
+      semSelect.value = activeSemester;
+    }
 
-    var weekDates = global.StudyStore.getWeekDates(viewIsoYear, viewWeek);
+    var sem = getActiveSemesterMeta();
+    var allSlots = global.StudyStore.getTimetable({ semester: activeSemester });
+    renderTodayBanner();
+
+    var subheadingEl = byId('timetableSubheading');
+    if (subheadingEl && sem) {
+      subheadingEl.textContent = sem.weekMode === 'academic'
+        ? sem.name + ' • ' + (sem.totalCredits || 19) + ' TC • Phân tách LT & BT/TN và liên kết 1-chạm tới tài liệu môn'
+        : sem.name + ' • Lịch học theo tuần chuẩn ISO 8601, phòng học, cơ sở và liên kết tài liệu môn';
+    }
+
+    var isAcademic = Boolean(sem && sem.weekMode === 'academic');
+    var weekDates = isAcademic
+      ? global.StudyStore.getAcademicWeekDates(sem.week1Monday, academicWeek)
+      : global.StudyStore.getWeekDates(viewIsoYear, viewWeek);
+
     var weekLabelEl = byId('timetableWeekLabel');
     var dateRangeEl = byId('timetableDateRange');
     var btnAllWeeks = byId('btnToggleAllWeeks');
 
     if (showAllWeeks) {
-      if (weekLabelEl) weekLabelEl.textContent = 'Toàn học kỳ';
-      if (dateRangeEl) dateRangeEl.textContent = 'Tất cả các tuần ISO';
+      if (weekLabelEl) weekLabelEl.textContent = 'Toàn bộ ' + activeSemester;
+      if (dateRangeEl) dateRangeEl.textContent = isAcademic ? 'Tuần 1 – ' + (sem.maxWeeks || 18) + ' (Nghỉ Tết: T4–5, Dự trữ: T10)' : 'Tất cả các tuần ISO';
+    } else if (isAcademic) {
+      if (weekLabelEl) weekLabelEl.textContent = 'Tuần HK ' + pad2(academicWeek) + ' / ' + (sem.maxWeeks || 18);
+      if (dateRangeEl) {
+        dateRangeEl.textContent = sem.week1Monday && weekDates.length === 7
+          ? weekDates[0].dayMonth + ' – ' + weekDates[6].fullDisplay
+          : 'Chờ xác nhận ngày Thứ Hai Tuần 1';
+      }
     } else {
       if (weekLabelEl) weekLabelEl.textContent = 'Tuần ' + pad2(viewWeek) + ' • ' + viewIsoYear;
       if (dateRangeEl && weekDates.length === 7) {
@@ -391,6 +469,8 @@
 
     var titleEl = byId('slotModalTitle');
     var idInput = byId('slotFormId');
+    var semSelect = byId('slotFormSemester');
+    var typeSelect = byId('slotFormSessionType');
     var subSelect = byId('slotFormSubject');
     var codeInput = byId('slotFormCode');
     var groupInput = byId('slotFormGroup');
@@ -407,6 +487,8 @@
     if (editing) {
       if (titleEl) titleEl.textContent = 'Chỉnh sửa ca học';
       if (idInput) idInput.value = editing.id;
+      if (semSelect) semSelect.value = editing.semester || activeSemester;
+      if (typeSelect) typeSelect.value = editing.sessionType || 'LT';
       if (subSelect) subSelect.value = editing.subjectId || '';
       if (codeInput) codeInput.value = editing.code || '';
       if (groupInput) groupInput.value = editing.group || '';
@@ -422,6 +504,8 @@
     } else {
       if (titleEl) titleEl.textContent = 'Thêm ca học vào Thời khóa biểu';
       if (idInput) idInput.value = '';
+      if (semSelect) semSelect.value = activeSemester;
+      if (typeSelect) typeSelect.value = 'LT';
       if (subSelect) subSelect.value = '';
       if (codeInput) codeInput.value = '';
       if (groupInput) groupInput.value = '';
@@ -922,6 +1006,7 @@
     var btnNext = byId('btnNextWeek');
     var btnToday = byId('btnTodayWeek');
     var btnAllWeeks = byId('btnToggleAllWeeks');
+    var semSelect = byId('timetableSemesterFilter');
     var campusSelect = byId('timetableCampusFilter');
     var mobileTabs = byId('mobileDayTabs');
     var btnOpenSlot = byId('btnOpenSlotModal');
@@ -934,6 +1019,18 @@
     if (btnAllWeeks) {
       btnAllWeeks.addEventListener('click', function () {
         showAllWeeks = !showAllWeeks;
+        renderTimetable();
+      });
+    }
+
+    if (semSelect) {
+      semSelect.addEventListener('change', function () {
+        activeSemester = semSelect.value || 'HK262';
+        showAllWeeks = false;
+        academicWeek = 1;
+        if (global.StudyStore) {
+          global.StudyStore.setPreference('activeSemester', activeSemester);
+        }
         renderTimetable();
       });
     }
@@ -1040,6 +1137,8 @@
 
         var saved = global.StudyStore.saveTimetableSlot({
           id: isEdit ? idInput.value : undefined,
+          semester: byId('slotFormSemester') ? byId('slotFormSemester').value : activeSemester,
+          sessionType: byId('slotFormSessionType') ? byId('slotFormSessionType').value : 'LT',
           subjectId: slotSubSelect ? slotSubSelect.value : '',
           code: slotCodeInput ? slotCodeInput.value.trim().toUpperCase() : '',
           group: byId('slotFormGroup') ? byId('slotFormGroup').value.trim() : '',
@@ -1239,6 +1338,10 @@
     initialized = true;
 
     if (global.StudyStore) {
+      var prefs = global.StudyStore.getPreferences();
+      if (prefs && prefs.activeSemester) {
+        activeSemester = prefs.activeSemester;
+      }
       var today = global.StudyStore.getIsoWeekInfo(new Date());
       viewIsoYear = today.isoYear;
       viewWeek = today.week;

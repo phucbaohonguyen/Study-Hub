@@ -7,7 +7,14 @@
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'study_hub_state_hk261_v10';
+  const STORAGE_KEY = 'study_hub_state_hk262_v12';
+  const LEGACY_STORAGE_KEYS = [
+    'study_hub_state_hk262_v11',
+    'study_hub_state_hk261_v10',
+    'study_hub_state_hk261_v9',
+    'study_hub_state_hk261_v8',
+    'study_hub_state_v1'
+  ];
 
   const RESOURCE_TYPES = Object.freeze({
     folder: Object.freeze({
@@ -124,6 +131,7 @@
     theme: 'light',
     sidebarCollapsed: false,
     docsViewMode: 'grid',
+    activeSemester: 'HK262',
     focusDurations: Object.freeze({
       focus: 25,
       short: 5,
@@ -460,14 +468,41 @@
   // DATA NORMALIZATION & INITIALIZATION
   // ============================================================================
 
+  function normalizeSemester(raw) {
+    const item = raw && typeof raw === 'object' ? raw : {};
+    const id = String(item.id || item.code || 'HK262').trim().toUpperCase();
+    const weekMode = item.weekMode === 'iso' ? 'iso' : 'academic';
+    const isoYear = Number(item.isoYear) || (id === 'HK261' ? 2026 : 2027);
+    const maxWeeks = Math.max(1, Math.min(53, Math.round(Number(item.maxWeeks) || (weekMode === 'iso' ? 52 : 18))));
+    const w1Raw = item.week1Monday ? String(item.week1Monday).trim() : '';
+    const week1Monday = /^\d{4}-\d{2}-\d{2}$/.test(w1Raw) ? w1Raw : null;
+    const totalCreditsNum = Number(item.totalCredits);
+
+    return {
+      id: id,
+      code: String(item.code || (id === 'HK261' ? '20261' : '20262')).trim(),
+      name: String(item.name || id).trim(),
+      shortLabel: String(item.shortLabel || id).trim(),
+      weekMode: weekMode,
+      isoYear: isoYear,
+      maxWeeks: maxWeeks,
+      week1Monday: week1Monday,
+      totalCredits: Number.isFinite(totalCreditsNum) && totalCreditsNum >= 0 ? totalCreditsNum : 0
+    };
+  }
+
   function normalizeSubject(raw) {
     const item = raw && typeof raw === 'object' ? raw : {};
     const rawColor = String(item.color || '').trim();
     const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(rawColor) ? rawColor : '#4f46e5';
+    const semesterRaw = String(item.semester || 'HK261').trim().toUpperCase();
+    const creditsNum = Number(item.credits);
     return {
       id: String(item.id || generateId('sub')).trim(),
       code: String(item.code || '').trim().toUpperCase(),
       name: String(item.name || 'Môn học chưa đặt tên').trim(),
+      semester: semesterRaw || 'HK261',
+      credits: Number.isFinite(creditsNum) && creditsNum >= 0 ? creditsNum : 0,
       color: safeColor,
       icon: String(item.icon || '📚').trim()
     };
@@ -624,19 +659,33 @@
     }
     const campusRaw = String(item.campus || 'CS1').trim().toUpperCase();
     const campus = campusRaw === 'CS2' ? 'CS2' : 'CS1';
+    const semester = String(item.semester || 'HK261').trim().toUpperCase() || 'HK261';
+    const rawType = String(item.sessionType || '').trim().toUpperCase();
+    const validTypes = ['LT', 'BT/TN', 'SHSV', 'PENDING'];
+    const sessionType = validTypes.indexOf(rawType) >= 0
+      ? rawType
+      : (day === null ? 'PENDING' : 'LT');
+    const creditsNum = Number(item.credits);
+    const scheduleStatus = item.scheduleStatus === 'pending' || day === null ? 'pending' : 'scheduled';
 
     return {
       id: String(item.id || generateId('tt')).trim(),
+      semester: semester,
       subjectId: item.subjectId ? String(item.subjectId).trim() : '',
       code: String(item.code || '').trim().toUpperCase(),
       name: String(item.name || 'Môn học').trim(),
       group: String(item.group || '').trim(),
+      sessionType: sessionType,
+      credits: Number.isFinite(creditsNum) && creditsNum >= 0 ? creditsNum : 0,
+      lecturer: String(item.lecturer || '').trim(),
+      scheduleStatus: scheduleStatus,
       day: day,
       periods: periods,
       time: String(item.time || '').trim(),
       room: String(item.room || '').trim(),
       campus: campus,
       weeks: parseWeeksInput(item.weeks),
+      rawWeekString: String(item.rawWeekString || '').trim(),
       note: String(item.note || '').trim()
     };
   }
@@ -695,6 +744,9 @@
       docsViewMode: src.docsViewMode === 'list'
         ? 'list'
         : (src.docsViewMode === 'grid' ? 'grid' : (base.docsViewMode || 'grid')),
+      activeSemester: typeof src.activeSemester === 'string' && src.activeSemester.trim()
+        ? src.activeSemester.trim().toUpperCase()
+        : (base.activeSemester || 'HK262'),
       focusDurations: {
         focus: Number.isFinite(focusVal) && focusVal > 0 ? Math.round(focusVal) : 25,
         short: Number.isFinite(shortVal) && shortVal > 0 ? Math.round(shortVal) : 5,
@@ -787,12 +839,16 @@
     const defaults = fallbackDefaults && typeof fallbackDefaults === 'object' ? fallbackDefaults : {};
     const src = sourceData && typeof sourceData === 'object' ? sourceData : {};
 
+    const semestersSrc = Array.isArray(src.semesters) && src.semesters.length > 0
+      ? src.semesters
+      : (Array.isArray(defaults.semesters) ? defaults.semesters : []);
     const subjectsSrc = Array.isArray(src.subjects) ? src.subjects : (Array.isArray(defaults.subjects) ? defaults.subjects : []);
     const resourcesSrc = Array.isArray(src.resources) ? src.resources : (Array.isArray(defaults.resources) ? defaults.resources : []);
     const timetableSrc = Array.isArray(src.timetable) ? src.timetable : (Array.isArray(defaults.timetable) ? defaults.timetable : []);
     const examsSrc = Array.isArray(src.exams) ? src.exams : (Array.isArray(defaults.exams) ? defaults.exams : []);
 
     return {
+      semesters: semestersSrc.map(normalizeSemester),
       subjects: subjectsSrc.map(normalizeSubject),
       resources: resourcesSrc.map(normalizeResource),
       timetable: timetableSrc.map(normalizeTimetableSlot),
@@ -808,13 +864,38 @@
     return writeRawStorage(JSON.stringify(state));
   }
 
+  function readLegacyProgressFallback() {
+    try {
+      if (!global.localStorage) return null;
+      for (let i = 0; i < LEGACY_STORAGE_KEYS.length; i++) {
+        const raw = global.localStorage.getItem(LEGACY_STORAGE_KEYS[i]);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && parsed.userProgress) {
+          return parsed.userProgress;
+        }
+      }
+    } catch (_err) {
+      return null;
+    }
+    return null;
+  }
+
   function initializeStore() {
     const defaultData = (global.DEFAULT_STUDY_DATA && typeof global.DEFAULT_STUDY_DATA === 'object')
       ? deepClone(global.DEFAULT_STUDY_DATA)
-      : { subjects: [], resources: [], timetable: [], exams: [], userProgress: {} };
+      : { semesters: [], subjects: [], resources: [], timetable: [], exams: [], userProgress: {} };
 
     const savedRaw = readRawStorage();
     if (!savedRaw) {
+      const legacyProgress = readLegacyProgressFallback();
+      if (legacyProgress) {
+        const mergedProgress = Object.assign({}, defaultData.userProgress || {}, legacyProgress);
+        if (legacyProgress.preferences && typeof legacyProgress.preferences === 'object') {
+          mergedProgress.preferences = Object.assign({}, defaultData.userProgress ? defaultData.userProgress.preferences : {}, legacyProgress.preferences, { activeSemester: 'HK262' });
+        }
+        defaultData.userProgress = mergedProgress;
+      }
       state = buildNormalizedState(defaultData, defaultData);
       persistState();
       return;
@@ -837,6 +918,37 @@
   }
 
   // ============================================================================
+  // SEMESTERS MODULE
+  // ============================================================================
+
+  function getSemesters() {
+    return deepClone(state.semesters || []);
+  }
+
+  function getSemesterById(id) {
+    if (!id) return null;
+    const target = String(id).trim().toUpperCase();
+    const found = (state.semesters || []).find(function (s) { return s.id === target; });
+    return found ? deepClone(found) : null;
+  }
+
+  function setSemesterWeek1Monday(semesterId, mondayDateStr) {
+    if (!semesterId) return null;
+    const target = String(semesterId).trim().toUpperCase();
+    const idx = (state.semesters || []).findIndex(function (s) { return s.id === target; });
+    if (idx < 0) return null;
+    const cleanDate = mondayDateStr && /^\d{4}-\d{2}-\d{2}$/.test(String(mondayDateStr).trim())
+      ? String(mondayDateStr).trim()
+      : null;
+    state.semesters[idx].week1Monday = cleanDate;
+    persistState();
+    const cloned = deepClone(state.semesters[idx]);
+    emit('timetable:changed', { action: 'semester-date', semester: cloned });
+    emit('state:changed', { domain: 'timetable', action: 'semester-date', id: target });
+    return cloned;
+  }
+
+  // ============================================================================
   // SUBJECTS MODULE
   // ============================================================================
 
@@ -851,13 +963,21 @@
     return found ? deepClone(found) : null;
   }
 
-  function findSubjectForCourse(codeOrSubjectId, name) {
+  function findSubjectForCourse(codeOrSubjectId, name, preferredSemester) {
     const key = String(codeOrSubjectId || '').trim();
+    const semTarget = preferredSemester ? String(preferredSemester).trim().toUpperCase() : '';
+
     if (key) {
       const byId = state.subjects.find(function (s) { return s.id === key; });
       if (byId) return deepClone(byId);
 
       const upperKey = key.toUpperCase();
+      if (semTarget) {
+        const byCodeSem = state.subjects.find(function (s) {
+          return s.semester === semTarget && s.code && s.code.toUpperCase() === upperKey;
+        });
+        if (byCodeSem) return deepClone(byCodeSem);
+      }
       const byCode = state.subjects.find(function (s) {
         return s.code && s.code.toUpperCase() === upperKey;
       });
@@ -866,6 +986,12 @@
 
     const normName = normalizeSearchText(name);
     if (normName) {
+      if (semTarget) {
+        const exactSem = state.subjects.find(function (s) {
+          return s.semester === semTarget && normalizeSearchText(s.name) === normName;
+        });
+        if (exactSem) return deepClone(exactSem);
+      }
       const exactName = state.subjects.find(function (s) {
         return normalizeSearchText(s.name) === normName;
       });
@@ -1424,17 +1550,107 @@
     return result;
   }
 
+  function getAcademicWeekDates(week1MondayStr, academicWeekNum) {
+    const wk = Math.max(1, Math.min(53, Math.round(Number(academicWeekNum) || 1)));
+    const hasStart = typeof week1MondayStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(week1MondayStr.trim());
+    const todayKey = getTodayKey(new Date());
+    const result = [];
+
+    let startUtcMs = 0;
+    if (hasStart) {
+      const parts = week1MondayStr.trim().split('-').map(Number);
+      startUtcMs = Date.UTC(parts[0], parts[1] - 1, parts[2]) + (wk - 1) * 7 * 86400000;
+    }
+
+    for (let i = 0; i < 7; i++) {
+      const vnDay = i + 2; // 2..8
+      if (hasStart) {
+        const curUtc = new Date(startUtcMs + i * 86400000);
+        const localDate = new Date(curUtc.getUTCFullYear(), curUtc.getUTCMonth(), curUtc.getUTCDate());
+        const dKey = getTodayKey(localDate);
+        const dd = pad2(localDate.getDate());
+        const mm = pad2(localDate.getMonth() + 1);
+        const yyyy = localDate.getFullYear();
+
+        result.push({
+          day: vnDay,
+          isoDay: i + 1,
+          label: DAY_LABELS[vnDay].label,
+          shortLabel: DAY_LABELS[vnDay].shortLabel,
+          date: localDate,
+          dateKey: dKey,
+          dayOfMonth: dd,
+          dayMonth: dd + '/' + mm,
+          fullDisplay: dd + '/' + mm + '/' + yyyy,
+          isToday: dKey === todayKey
+        });
+      } else {
+        result.push({
+          day: vnDay,
+          isoDay: i + 1,
+          label: DAY_LABELS[vnDay].label,
+          shortLabel: DAY_LABELS[vnDay].shortLabel,
+          date: null,
+          dateKey: '',
+          dayOfMonth: '--',
+          dayMonth: 'Tuần ' + pad2(wk),
+          fullDisplay: 'Chờ ngày bắt đầu Tuần 1',
+          isToday: false
+        });
+      }
+    }
+
+    return result;
+  }
+
+  function isSlotActiveOnDate(slot, dateObj) {
+    if (!slot || slot.day === null || slot.scheduleStatus === 'pending') return false;
+    const d = dateObj instanceof Date ? dateObj : new Date();
+    const sem = getSemesterById(slot.semester || 'HK261');
+    const weeks = Array.isArray(slot.weeks) ? slot.weeks : [];
+
+    if (sem && sem.weekMode === 'academic') {
+      if (!sem.week1Monday) return false;
+      const parts = sem.week1Monday.split('-').map(Number);
+      const w1Utc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+      const targetUtc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+      const diffDays = Math.floor((targetUtc - w1Utc) / 86400000);
+      if (diffDays < 0) return false;
+      const acadWeek = Math.floor(diffDays / 7) + 1;
+      const vnDay = (diffDays % 7) + 2;
+      if (acadWeek > (sem.maxWeeks || 18)) return false;
+      return slot.day === vnDay && (weeks.length === 0 || weeks.indexOf(acadWeek) >= 0);
+    }
+
+    const isoInfo = getIsoWeekInfo(d);
+    if (sem && sem.isoYear && isoInfo.isoYear !== sem.isoYear) return false;
+    return slot.day === isoInfo.day && (weeks.length === 0 || weeks.indexOf(isoInfo.week) >= 0);
+  }
+
+  function getSlotsForDate(dateObj) {
+    const d = dateObj instanceof Date ? dateObj : new Date();
+    return getTimetable().filter(function (slot) {
+      return isSlotActiveOnDate(slot, d);
+    });
+  }
+
   function enrichTimetableSlot(rawSlot) {
     if (!rawSlot) return null;
     const clone = deepClone(rawSlot);
-    clone.subject = findSubjectForCourse(clone.subjectId || clone.code, clone.name);
+    clone.subject = findSubjectForCourse(clone.subjectId || clone.code, clone.name, clone.semester);
     clone.weeksLabel = formatWeeksDisplay(clone.weeks);
     clone.dayLabel = clone.day && DAY_LABELS[clone.day] ? DAY_LABELS[clone.day].label : 'Chưa xếp lịch';
     return clone;
   }
 
-  function getTimetable() {
-    return state.timetable.map(enrichTimetableSlot);
+  function getTimetable(filterOpts) {
+    const opts = filterOpts && typeof filterOpts === 'object' ? filterOpts : {};
+    const semFilter = opts.semester ? String(opts.semester).trim().toUpperCase() : '';
+    let list = state.timetable.map(enrichTimetableSlot);
+    if (semFilter && semFilter !== 'ALL') {
+      list = list.filter(function (s) { return s.semester === semFilter; });
+    }
+    return list;
   }
 
   function getTimetableSlotById(id) {
@@ -1455,8 +1671,12 @@
       ? Object.assign({}, state.timetable[idx], data, { id: incomingId })
       : Object.assign({}, data);
 
+    if (!merged.semester) {
+      merged.semester = (state.userProgress && state.userProgress.preferences && state.userProgress.preferences.activeSemester) || 'HK262';
+    }
+
     if (!merged.subjectId) {
-      const matchedSub = findSubjectForCourse(merged.code, merged.name);
+      const matchedSub = findSubjectForCourse(merged.code, merged.name, merged.semester);
       if (matchedSub) merged.subjectId = matchedSub.id;
     }
 
@@ -1794,8 +2014,9 @@
   function buildExportPayload() {
     return {
       app: 'Study Hub',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
+      semesters: deepClone(state.semesters),
       subjects: deepClone(state.subjects),
       resources: deepClone(state.resources),
       timetable: deepClone(state.timetable),
@@ -1872,6 +2093,7 @@
 
   function buildStudyDataJS() {
     const snapshot = {
+      semesters: deepClone(state.semesters),
       subjects: deepClone(state.subjects),
       resources: deepClone(state.resources),
       timetable: deepClone(state.timetable),
@@ -1931,6 +2153,11 @@
     off: off,
     emit: emit,
 
+    // Semesters
+    getSemesters: getSemesters,
+    getSemesterById: getSemesterById,
+    setSemesterWeek1Monday: setSemesterWeek1Monday,
+
     // Subjects
     getSubjects: getSubjects,
     getSubjectById: getSubjectById,
@@ -1952,13 +2179,16 @@
     addChecklistItem: addChecklistItem,
     removeChecklistItem: removeChecklistItem,
 
-    // Timetable & ISO Week
+    // Timetable & ISO/Academic Week
     getTimetable: getTimetable,
     getTimetableSlotById: getTimetableSlotById,
     saveTimetableSlot: saveTimetableSlot,
     deleteTimetableSlot: deleteTimetableSlot,
     getIsoWeekInfo: getIsoWeekInfo,
     getWeekDates: getWeekDates,
+    getAcademicWeekDates: getAcademicWeekDates,
+    isSlotActiveOnDate: isSlotActiveOnDate,
+    getSlotsForDate: getSlotsForDate,
     parseWeeksInput: parseWeeksInput,
     formatWeeksDisplay: formatWeeksDisplay,
 
