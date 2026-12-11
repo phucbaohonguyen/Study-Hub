@@ -24,6 +24,7 @@
   <script defer src="./js/docs.js"></script>
   <script defer src="./js/schedule.js"></script>
   <script defer src="./js/focus.js"></script>
+  <script defer src="./js/viamlab.js"></script>
   <script defer src="./js/app.js"></script>
 </head>
 <body>
@@ -78,6 +79,18 @@
             <span class="sidebar-icon" aria-hidden="true">🕒</span>
             <span class="sidebar-label">Mở gần đây</span>
             <span id="countNavRecent" class="sidebar-count">0</span>
+          </button>
+        </div>
+
+        <!-- Lab Space Navigation -->
+        <div class="sidebar-section" id="sidebarLabNav">
+          <div class="sidebar-section-header">
+            <span class="sidebar-section-title">Phòng thí nghiệm</span>
+          </div>
+          <button type="button" id="navSidebarViamLab" class="sidebar-nav-item" data-view="viamlab" title="VIAM LAB — Kho tài liệu &amp; Nghiên cứu">
+            <span class="sidebar-icon" aria-hidden="true">🔬</span>
+            <span class="sidebar-label">VIAM LAB</span>
+            <span id="countNavViamLab" class="sidebar-count">0</span>
           </button>
         </div>
 
@@ -168,6 +181,11 @@
                 <span aria-hidden="true">⏳</span>
                 <span>Lịch thi</span>
                 <span id="badgeUpcomingExams" class="tab-badge">0</span>
+              </button>
+              <button type="button" id="tabViewViamLab" class="view-tab-btn" data-view="viamlab">
+                <span aria-hidden="true">🔬</span>
+                <span>VIAM LAB</span>
+                <span id="badgeViamLabCount" class="tab-badge">0</span>
               </button>
             </nav>
           </div>
@@ -639,6 +657,119 @@
             </div>
           </details>
         </section>
+
+        <!-- ================================================================
+             VIEW 4: VIAM LAB (#viewViamLab)
+             ================================================================ -->
+        <section id="viewViamLab" class="app-view" data-view-panel="viamlab" aria-labelledby="viamLabHeading">
+          <div class="view-header">
+            <div class="view-heading-group">
+              <h1 id="viamLabHeading" class="view-title">VIAM LAB — Kho tài liệu &amp; Nghiên cứu</h1>
+              <p id="viamLabSubtitle" class="view-subtitle">
+                Không gian truy cập nhanh thư mục Google Drive chính thức của VIAM LAB và sổ ghi chú nhiệm vụ, liên kết con lưu cục bộ.
+              </p>
+            </div>
+          </div>
+
+          <!-- Primary VIAM LAB Drive Hub Card -->
+          <article id="viamLabHeroCard" class="viamlab-hero-card" aria-label="Thư mục Google Drive chính thức của VIAM LAB">
+            <div class="viamlab-hero-main">
+              <div class="hero-badges-row">
+                <span class="badge type-folder">🔬 VIAM LAB • Google Drive Folder</span>
+                <span class="badge status-done">● Liên kết chính thức</span>
+              </div>
+
+              <h2 class="viamlab-hero-title">VIAM LAB — Kho tài liệu &amp; Nghiên cứu</h2>
+              <p class="viamlab-hero-desc">
+                Mở trực tiếp thư mục Google Drive dùng chung của phòng thí nghiệm VIAM LAB để xem tài liệu, biểu mẫu và dữ liệu nghiên cứu, hoặc sao chép nhanh đường dẫn chia sẻ.
+              </p>
+
+              <div class="viamlab-url-box">
+                <span class="viamlab-url-label">Google Drive URL:</span>
+                <code id="viamLabDriveUrlText" class="viamlab-url-code">https://drive.google.com/drive/folders/1JSTUZJqAZ4KijzpY861trTFSSIvYAFJa?usp=sharing</code>
+              </div>
+
+              <div class="viamlab-hero-actions">
+                <a
+                  id="viamLabDriveLink"
+                  class="btn btn-primary"
+                  href="https://drive.google.com/drive/folders/1JSTUZJqAZ4KijzpY861trTFSSIvYAFJa?usp=sharing"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  📂 Mở thư mục Google Drive ↗
+                </a>
+                <button type="button" id="btnViamLabCopyLink" class="btn btn-outline">
+                  📋 Sao chép link
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Optional Local Notes & Sub-links Tracker -->
+          <section id="viamLabTrackerSection" class="viamlab-tracker-section" aria-labelledby="viamLabTrackerTitle">
+            <div class="unscheduled-header">
+              <h2 id="viamLabTrackerTitle" class="unscheduled-title">📝 Ghi chú &amp; Liên kết con VIAM LAB</h2>
+              <span id="viamLabItemsCount" class="badge mono">0</span>
+            </div>
+
+            <form id="viamLabQuickForm" class="viamlab-form" autocomplete="off">
+              <div class="viamlab-form-row">
+                <input
+                  type="text"
+                  id="viamLabItemTitle"
+                  class="form-input"
+                  placeholder="Nhập nhiệm vụ lab, tên thư mục con hoặc ghi chú..."
+                  required
+                  aria-label="Tiêu đề ghi chú hoặc liên kết con VIAM LAB"
+                >
+                <select id="viamLabItemKind" class="form-select viamlab-kind-select" aria-label="Phân loại mục VIAM LAB">
+                  <option value="task">📌 Nhiệm vụ / Tiến độ</option>
+                  <option value="link">🔗 Liên kết con</option>
+                  <option value="note">📝 Ghi chú nhanh</option>
+                </select>
+              </div>
+
+              <div class="viamlab-form-row">
+                <input
+                  type="url"
+                  id="viamLabItemUrl"
+                  class="form-input"
+                  placeholder="Đường dẫn phụ (Drive, GitHub, Docs, PDF...) — tùy chọn"
+                  aria-label="Đường dẫn phụ (tùy chọn)"
+                >
+                <input
+                  type="text"
+                  id="viamLabItemNote"
+                  class="form-input"
+                  placeholder="Ghi chú chi tiết ngắn — tùy chọn"
+                  aria-label="Ghi chú chi tiết ngắn (tùy chọn)"
+                >
+                <button type="submit" id="btnViamLabAddItem" class="btn btn-primary">
+                  ＋ Lưu mục
+                </button>
+              </div>
+            </form>
+
+            <div id="viamLabFilterGroup" class="chip-scroll-group" role="group" aria-label="Lọc ghi chú VIAM LAB">
+              <button type="button" class="filter-chip is-active" data-viamlab-filter="all">Tất cả</button>
+              <button type="button" class="filter-chip" data-viamlab-filter="open">Chưa hoàn thành</button>
+              <button type="button" class="filter-chip" data-viamlab-filter="done">Đã hoàn thành</button>
+            </div>
+
+            <div id="viamLabItemsList" class="viamlab-items-list" aria-live="polite">
+              <!-- Rendered dynamically by js/viamlab.js -->
+            </div>
+
+            <div id="viamLabEmptyState" class="empty-state">
+              <span class="empty-state-icon" aria-hidden="true">🔬</span>
+              <h3 class="empty-state-title">Chưa có ghi chú hoặc liên kết con nào</h3>
+              <p class="empty-state-desc">
+                Bạn có thể lưu nhanh danh sách đầu việc nghiên cứu, link thư mục con hoặc ghi chú thực nghiệm ngay tại đây (lưu cục bộ trên trình duyệt).
+              </p>
+            </div>
+          </section>
+        </section>
       </main>
 
       <!-- ================================================================
@@ -791,6 +922,10 @@
       <button type="button" id="mNavExams" class="bottom-nav-btn" data-view="exams">
         <span class="bottom-nav-icon" aria-hidden="true">⏳</span>
         <span class="bottom-nav-label">Lịch thi</span>
+      </button>
+      <button type="button" id="mNavViamLab" class="bottom-nav-btn" data-view="viamlab">
+        <span class="bottom-nav-icon" aria-hidden="true">🔬</span>
+        <span class="bottom-nav-label">VIAM LAB</span>
       </button>
       <button type="button" id="mNavFocus" class="bottom-nav-btn" data-view="focus">
         <span class="bottom-nav-icon" aria-hidden="true">🍅</span>

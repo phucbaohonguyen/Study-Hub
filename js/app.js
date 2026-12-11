@@ -19,6 +19,7 @@
     docs: 'Study Hub',
     timetable: 'Thời khóa biểu',
     exams: 'Lịch thi',
+    viamlab: 'VIAM LAB',
     focus: 'Focus Pomodoro'
   };
 
@@ -385,7 +386,7 @@
 
   function switchView(viewName, options) {
     var opts = options && typeof options === 'object' ? options : {};
-    var validViews = { docs: true, timetable: true, exams: true, focus: true };
+    var validViews = { docs: true, timetable: true, exams: true, viamlab: true, focus: true };
     var target = validViews[viewName] ? viewName : 'docs';
 
     if (target === 'focus' && !isMobileViewport()) {
@@ -406,7 +407,8 @@
     var viewPanels = {
       docs: byId('viewDocs'),
       timetable: byId('viewTimetable'),
-      exams: byId('viewExams')
+      exams: byId('viewExams'),
+      viamlab: byId('viewViamLab')
     };
 
     Object.keys(viewPanels).forEach(function (key) {
@@ -428,7 +430,8 @@
     var desktopTabs = {
       docs: byId('tabViewDocs'),
       timetable: byId('tabViewTimetable'),
-      exams: byId('tabViewExams')
+      exams: byId('tabViewExams'),
+      viamlab: byId('tabViewViamLab')
     };
     Object.keys(desktopTabs).forEach(function (key) {
       var btn = desktopTabs[key];
@@ -437,10 +440,19 @@
       btn.classList.toggle('is-active', active);
     });
 
+    var navSidebarViamLab = byId('navSidebarViamLab');
+    if (navSidebarViamLab) {
+      navSidebarViamLab.classList.toggle(
+        'is-active',
+        (target === 'focus' ? lastNonFocusView : target) === 'viamlab'
+      );
+    }
+
     var mobileTabs = {
       docs: byId('mNavDocs'),
       timetable: byId('mNavTimetable'),
       exams: byId('mNavExams'),
+      viamlab: byId('mNavViamLab'),
       focus: byId('mNavFocus')
     };
     Object.keys(mobileTabs).forEach(function (key) {
@@ -521,10 +533,17 @@
     var badgeDocs = byId('badgeDocsTotal');
     var badgeToday = byId('badgeTodayClasses');
     var badgeExams = byId('badgeUpcomingExams');
+    var badgeViamLab = byId('badgeViamLabCount');
+    var countNavViamLab = byId('countNavViamLab');
 
     if (badgeDocs) badgeDocs.textContent = String(counts.all);
     if (badgeToday) badgeToday.textContent = String(todayClassesCount);
     if (badgeExams) badgeExams.textContent = String(splitExams.upcoming.length);
+    if (typeof global.StudyStore.getViamLab === 'function') {
+      var viamLabCount = global.StudyStore.getViamLab().items.length;
+      if (badgeViamLab) badgeViamLab.textContent = String(viamLabCount);
+      if (countNavViamLab) countNavViamLab.textContent = String(viamLabCount);
+    }
 
     var doneEl = byId('countStatusDone');
     var studyingEl = byId('countStatusStudying');
@@ -581,6 +600,13 @@
     if (btnBannerGoExams) {
       btnBannerGoExams.addEventListener('click', function () {
         switchView('exams');
+      });
+    }
+
+    var navSidebarViamLab = byId('navSidebarViamLab');
+    if (navSidebarViamLab) {
+      navSidebarViamLab.addEventListener('click', function () {
+        switchView('viamlab');
       });
     }
 
@@ -847,6 +873,9 @@
     }
     if (global.StudyFocus && typeof global.StudyFocus.init === 'function') {
       global.StudyFocus.init();
+    }
+    if (global.StudyViamLab && typeof global.StudyViamLab.init === 'function') {
+      global.StudyViamLab.init();
     }
 
     refreshGlobalBadgesAndStats();

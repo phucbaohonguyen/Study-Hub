@@ -2809,3 +2809,244 @@
     display: block;
   }
 }
+
+/* ==========================================================================
+   13. VIAM LAB Section (#viewViamLab)
+   ========================================================================== */
+
+.viamlab-hero-card {
+  padding: 22px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--brand-primary-soft), var(--brand-cyan-soft) 55%, var(--bg-surface));
+  border: 1px solid var(--brand-primary-border);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.viamlab-hero-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.viamlab-hero-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.viamlab-hero-desc {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.viamlab-url-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-solid);
+  border: 1px solid var(--border-subtle);
+}
+
+.viamlab-url-label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.viamlab-url-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--brand-primary);
+  word-break: break-all;
+}
+
+.viamlab-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.viamlab-tracker-section {
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.viamlab-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.viamlab-form-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.viamlab-form-row:nth-child(2) {
+  grid-template-columns: 1fr 1fr auto;
+}
+
+.viamlab-kind-select {
+  min-width: 190px;
+}
+
+.viamlab-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.viamlab-item-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+}
+
+.viamlab-item-card:hover {
+  border-color: var(--brand-primary-border);
+}
+
+.viamlab-item-card.is-done {
+  opacity: 0.78;
+  background-color: var(--bg-subtle);
+}
+
+.viamlab-item-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.viamlab-item-check {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--bg-surface-solid);
+  color: var(--text-on-brand);
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.viamlab-item-check.is-done {
+  background-color: var(--brand-emerald);
+  border-color: var(--brand-emerald);
+}
+
+.viamlab-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.viamlab-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viamlab-item-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.viamlab-item-card.is-done .viamlab-item-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.viamlab-item-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.viamlab-item-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--brand-primary);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.viamlab-item-link:hover {
+  text-decoration: underline;
+}
+
+.viamlab-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .viamlab-hero-card,
+  .viamlab-tracker-section {
+    padding: 14px;
+  }
+
+  .viamlab-hero-actions .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .viamlab-form-row,
+  .viamlab-form-row:nth-child(2) {
+    grid-template-columns: 1fr;
+  }
+
+  .viamlab-item-check {
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    width: var(--touch-min);
+    height: var(--touch-min);
+  }
+}

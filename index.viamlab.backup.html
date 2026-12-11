@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Study Hub — Không gian quản lý học liệu, thời khóa biểu tuần ISO, lịch thi đếm ngược và đồng hồ Focus Pomodoro cá nhân.">
+  <meta name="theme-color" content="#4f46e5" id="metaThemeColor">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Study Hub">
+  <title>Study Hub — Bảo Phúc (HK261 • HK262)</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%2296%22%20fill%3D%22%234f46e5%22%2F%3E%3Cpath%20d%3D%22M256%20176C240%20156%20216%20144%20188%20144H140C126.7%20144%20116%20154.7%20116%20168V344C116%20357.3%20126.7%20368%20140%20368H196C220%20368%20242%20378%20256%20394Z%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M256%20176C272%20156%20296%20144%20324%20144H372C385.3%20144%20396%20154.7%20396%20168V344C396%20357.3%20385.3%20368%20372%20368H316C292%20368%20270%20378%20256%20394Z%22%20fill%3D%22%23e0e7ff%22%2F%3E%3Cpath%20d%3D%22M256%20174V392%22%20stroke%3D%22%234f46e5%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M150%20210H222M150%20252H222M150%20294H202M290%20252H362M290%20294H342%22%20stroke%3D%22%236366f1%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M332%20144H364V224L348%20210L332%20224Z%22%20fill%3D%22%23fbbf24%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%2296%22%20fill%3D%22%234f46e5%22%2F%3E%3Cpath%20d%3D%22M256%20176C240%20156%20216%20144%20188%20144H140C126.7%20144%20116%20154.7%20116%20168V344C116%20357.3%20126.7%20368%20140%20368H196C220%20368%20242%20378%20256%20394Z%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M256%20176C272%20156%20296%20144%20324%20144H372C385.3%20144%20396%20154.7%20396%20168V344C396%20357.3%20385.3%20368%20372%20368H316C292%20368%20270%20378%20256%20394Z%22%20fill%3D%22%23e0e7ff%22%2F%3E%3Cpath%20d%3D%22M256%20174V392%22%20stroke%3D%22%234f46e5%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M150%20210H222M150%20252H222M150%20294H202M290%20252H362M290%20294H342%22%20stroke%3D%22%236366f1%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M332%20144H364V224L348%20210L332%20224Z%22%20fill%3D%22%23fbbf24%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="manifest" href="./manifest.json">
+
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+
+  <script defer src="./data/study-data.js"></script>
+  <script defer src="./js/store.js"></script>
+  <script defer src="./js/docs.js"></script>
+  <script defer src="./js/schedule.js"></script>
+  <script defer src="./js/focus.js"></script>
+  <script defer src="./js/app.js"></script>
+</head>
+<body>
+  <div id="appLayout" class="app-layout" data-active-view="docs">
+    <!-- Backdrop for Mobile / Tablet Off-Canvas Drawer -->
+    <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+
+    <!-- Single-DOM Sidebar (Desktop Sticky / Mobile & Tablet Off-Canvas Drawer) -->
+    <aside id="appSidebar" class="sidebar" aria-label="Điều hướng học liệu và môn học">
+      <div class="sidebar-header">
+        <a href="#viewDocs" class="brand-wrap" id="brandHomeLink" data-view="docs">
+          <span class="brand-logo" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="512" height="512" rx="108" fill="#4f46e5"/>
+              <path d="M256 176C240 156 216 144 188 144H140C126.7 144 116 154.7 116 168V344C116 357.3 126.7 368 140 368H196C220 368 242 378 256 394Z" fill="#ffffff"/>
+              <path d="M256 176C272 156 296 144 324 144H372C385.3 144 396 154.7 396 168V344C396 357.3 385.3 368 372 368H316C292 368 270 378 256 394Z" fill="#e0e7ff"/>
+              <path d="M256 174V392" stroke="#4f46e5" stroke-width="12" stroke-linecap="round"/>
+              <path d="M332 144H364V224L348 210L332 224Z" fill="#fbbf24"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-title">Study Hub</span>
+            <span class="brand-subtitle">Bảo Phúc • HK261 &amp; HK262</span>
+          </span>
+        </a>
+
+        <button type="button" id="btnCollapseSidebar" class="icon-btn sidebar-collapse-btn" aria-label="Thu gọn hoặc mở rộng thanh bên" title="Thu gọn / Mở rộng thanh bên">
+          ⇤
+        </button>
+        <button type="button" id="btnCloseDrawer" class="icon-btn drawer-close-btn" aria-label="Đóng danh mục">
+          ✕
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- Quick Resource Filters -->
+        <div class="sidebar-section" id="sidebarQuickFilters">
+          <div class="sidebar-section-header">
+            <span class="sidebar-section-title">Kho học liệu</span>
+          </div>
+          <button type="button" id="navFilterAll" class="sidebar-nav-item is-active" data-nav-filter="all" title="Tất cả tài liệu">
+            <span class="sidebar-icon" aria-hidden="true">📚</span>
+            <span class="sidebar-label">Tất cả tài liệu</span>
+            <span id="countNavAll" class="sidebar-count">0</span>
+          </button>
+          <button type="button" id="navFilterPinned" class="sidebar-nav-item" data-nav-filter="pinned" title="Tài liệu đã ghim quan trọng">
+            <span class="sidebar-icon" aria-hidden="true">⭐</span>
+            <span class="sidebar-label">Đã ghim quan trọng</span>
+            <span id="countNavPinned" class="sidebar-count">0</span>
+          </button>
+          <button type="button" id="navFilterRecent" class="sidebar-nav-item" data-nav-filter="recent" title="Tài liệu mở gần đây">
+            <span class="sidebar-icon" aria-hidden="true">🕒</span>
+            <span class="sidebar-label">Mở gần đây</span>
+            <span id="countNavRecent" class="sidebar-count">0</span>
+          </button>
+        </div>
+
+        <!-- Subjects List -->
+        <div class="sidebar-section">
+          <div class="sidebar-section-header">
+            <span class="sidebar-section-title">Môn học</span>
+            <button type="button" id="btnAddSubject" class="sidebar-section-btn" aria-label="Thêm môn học mới">
+              ＋ Thêm
+            </button>
+          </div>
+          <div id="sidebarSubjectList" class="sidebar-subject-list" role="list" aria-label="Danh sách môn học">
+            <!-- Rendered dynamically by Agent 3 -->
+          </div>
+        </div>
+
+        <!-- Progress Overview Card -->
+        <div id="sidebarProgressCard" class="sidebar-progress-card" aria-label="Tiến độ hoàn thành tài liệu">
+          <div class="sidebar-progress-top">
+            <span>Tiến độ ôn tập</span>
+            <span id="sidebarProgressPercent" class="mono">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="sidebarOverallBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="sidebar-progress-stats">
+            <span>● Xong: <strong id="countStatusDone" class="mono">0</strong></span>
+            <span>◐ Đang học: <strong id="countStatusStudying" class="mono">0</strong></span>
+            <span>○ Chưa: <strong id="countStatusTodo" class="mono">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Sync & Backup Footer -->
+      <div id="sidebarDataActions" class="sidebar-footer">
+        <div id="storageStatusBadge" class="storage-status-note is-hidden" role="status">
+          Trình duyệt đang chặn bộ nhớ cục bộ — hãy sao lưu file thường xuyên.
+        </div>
+
+        <button type="button" id="btnExportStudyData" class="sidebar-action-btn sidebar-action-primary" title="Xuất file study-data.js để đồng bộ lên GitHub Pages">
+          <span aria-hidden="true">🚀</span>
+          <span class="sidebar-btn-text">Xuất study-data.js (GitHub)</span>
+        </button>
+
+        <div class="sidebar-backup-grid">
+          <button type="button" id="btnExportJson" class="sidebar-action-btn" title="Tải về bản sao lưu JSON">
+            <span aria-hidden="true">⬇️</span>
+            <span class="sidebar-btn-text">Sao lưu JSON</span>
+          </button>
+          <button type="button" id="btnImportJsonTrigger" class="sidebar-action-btn" title="Khôi phục dữ liệu từ file JSON">
+            <span aria-hidden="true">⬆️</span>
+            <span class="sidebar-btn-text">Nhập JSON</span>
+          </button>
+        </div>
+
+        <input type="file" id="importJsonFileInput" accept=".json,application/json" hidden>
+
+        <button type="button" id="btnResetDefault" class="sidebar-action-btn sidebar-action-subtle" title="Khôi phục về bộ dữ liệu mẫu ban đầu">
+          <span aria-hidden="true">↺</span>
+          <span class="sidebar-btn-text">Khôi phục dữ liệu mẫu</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-area">
+      <!-- Sticky Topbar -->
+      <header id="appTopbar" class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" id="btnOpenDrawer" class="icon-btn mobile-menu-btn" aria-label="Mở danh mục môn học và sao lưu" aria-controls="appSidebar" aria-expanded="false">
+              ☰
+            </button>
+            <span id="topbarMobileTitle" class="topbar-mobile-brand">Study Hub</span>
+
+            <nav id="desktopViewNav" class="topbar-view-tabs" aria-label="Chuyển đổi màn hình chính">
+              <button type="button" id="tabViewDocs" class="view-tab-btn is-active" data-view="docs">
+                <span aria-hidden="true">📚</span>
+                <span>Kho Tài liệu</span>
+                <span id="badgeDocsTotal" class="tab-badge">0</span>
+              </button>
+              <button type="button" id="tabViewTimetable" class="view-tab-btn" data-view="timetable">
+                <span aria-hidden="true">🗓️</span>
+                <span>Thời khóa biểu</span>
+                <span id="badgeTodayClasses" class="tab-badge">0</span>
+              </button>
+              <button type="button" id="tabViewExams" class="view-tab-btn" data-view="exams">
+                <span aria-hidden="true">⏳</span>
+                <span>Lịch thi</span>
+                <span id="badgeUpcomingExams" class="tab-badge">0</span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="topbar-search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="globalSearchInput"
+              class="search-input"
+              placeholder="Tìm tài liệu, mã môn, tag, checklist... ( / )"
+              autocomplete="off"
+              aria-label="Tìm kiếm học liệu"
+            >
+            <button type="button" id="btnClearSearch" class="search-clear-btn is-hidden" aria-label="Xóa từ khóa tìm kiếm">
+              ✕
+            </button>
+          </div>
+
+          <div class="topbar-actions">
+            <button type="button" id="btnOpenResourceModal" class="btn btn-primary" aria-label="Thêm tài liệu mới">
+              <span aria-hidden="true">＋</span>
+              <span class="btn-label-desktop">Thêm tài liệu</span>
+            </button>
+
+            <button
+              type="button"
+              id="btnToggleFocus"
+              class="focus-trigger-btn"
+              aria-label="Bật hoặc tắt đồng hồ Pomodoro"
+              aria-controls="focusPanel"
+              aria-expanded="false"
+            >
+              <span aria-hidden="true">🍅</span>
+              <span id="topbarFocusTimer" class="mono">25:00</span>
+            </button>
+
+            <button type="button" id="btnToggleTheme" class="icon-btn" aria-label="Chuyển đổi chế độ Sáng và Tối" title="Đổi giao diện Sáng / Tối">
+              <span class="theme-icon-light" aria-hidden="true">🌙</span>
+              <span class="theme-icon-dark" aria-hidden="true">☀️</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Top Exam Countdown Strip -->
+      <section id="topExamBanner" class="top-exam-banner urgency-calm" aria-label="Đếm ngược kỳ thi sắp tới">
+        <div class="top-exam-banner-inner">
+          <div class="top-banner-left">
+            <span id="topBannerDot" class="urgency-dot" aria-hidden="true"></span>
+            <span id="topBannerBadge" class="badge exam-ck">Sắp thi</span>
+            <div class="top-banner-info">
+              <strong id="topBannerExamTitle">Đang tải lịch thi kế tiếp...</strong>
+              <span id="topBannerExamMeta" class="top-banner-meta">--</span>
+            </div>
+          </div>
+
+          <div class="top-banner-right">
+            <div id="topBannerCountdown" class="top-banner-countdown mono" aria-label="Đồng hồ đếm ngược kỳ thi">
+              <span id="topBannerDays">00</span><small>n</small>:
+              <span id="topBannerHours">00</span><small>g</small>:
+              <span id="topBannerMins">00</span><small>p</small>:
+              <span id="topBannerSecs">00</span><small>s</small>
+            </div>
+            <div class="top-banner-actions">
+              <button type="button" id="btnBannerStudyDocs" class="btn btn-xs btn-soft">
+                📚 Tài liệu
+              </button>
+              <button type="button" id="btnBannerGoExams" class="btn btn-xs btn-outline" data-view="exams">
+                Lịch thi →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Primary Views Container -->
+      <main id="mainContent" class="main-content">
+        <!-- ================================================================
+             VIEW 1: KHO TÀI LIỆU (#viewDocs)
+             ================================================================ -->
+        <section id="viewDocs" class="app-view is-active" data-view-panel="docs" aria-labelledby="docsHeading">
+          <div id="docsHeaderBar" class="view-header">
+            <div class="view-heading-group">
+              <h1 id="docsHeading" class="view-title">Tất cả tài liệu</h1>
+              <p id="docsSubheading" class="view-subtitle">
+                Quản lý tập trung link Drive, PDF, bài giảng, mã nguồn và checklist ôn tập từng môn
+              </p>
+            </div>
+
+            <div class="view-toolbar">
+              <div class="segmented-control" role="group" aria-label="Chế độ hiển thị tài liệu">
+                <button type="button" id="btnViewGrid" class="segmented-btn is-active" data-docs-view="grid" aria-label="Hiển thị dạng lưới">
+                  ⊞ Lưới
+                </button>
+                <button type="button" id="btnViewList" class="segmented-btn" data-docs-view="list" aria-label="Hiển thị dạng danh sách">
+                  ☰ Danh sách
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Paste URL Bar -->
+          <form id="quickAddBar" class="quick-add-bar" autocomplete="off">
+            <div class="quick-url-field">
+              <span class="quick-url-icon" aria-hidden="true">🔗</span>
+              <input
+                type="url"
+                id="quickAddUrlInput"
+                class="quick-url-input"
+                placeholder="Dán nhanh link Google Drive, Docs, Slides, Sheets, YouTube, GitHub, PDF..."
+                aria-label="Dán nhanh đường dẫn học liệu"
+              >
+              <span id="quickAddDetectedBadge" class="badge type-web is-hidden" aria-live="polite">🌐 Web</span>
+            </div>
+
+            <select id="quickAddSubjectSelect" class="form-select quick-subject-select" aria-label="Chọn môn học cho tài liệu dán nhanh">
+              <option value="">-- Chọn môn học --</option>
+            </select>
+
+            <div class="quick-add-actions">
+              <button type="submit" id="btnQuickAddSubmit" class="btn btn-primary">
+                ＋ Lưu nhanh
+              </button>
+              <button type="button" id="btnQuickAddDetail" class="btn btn-outline" title="Mở biểu mẫu nhập đầy đủ thông tin và checklist">
+                Chi tiết…
+              </button>
+            </div>
+          </form>
+
+          <!-- Filters Bar -->
+          <div id="docsFilterBar" class="docs-filter-bar">
+            <!-- Mobile / Tablet Quick Subject Filter -->
+            <div id="mobileSubjectFilterWrap" class="mobile-only-filter">
+              <select id="docsSubjectSelect" class="form-select" aria-label="Lọc nhanh tài liệu theo danh mục hoặc môn học">
+                <option value="all">📚 Tất cả tài liệu</option>
+                <option value="pinned">⭐ Đã ghim quan trọng</option>
+                <option value="recent">🕒 Mở gần đây</option>
+              </select>
+            </div>
+
+            <div id="docsTypeFilterGroup" class="chip-scroll-group" role="group" aria-label="Lọc theo định dạng tài liệu">
+              <button type="button" class="filter-chip is-active" data-type-filter="all">Tất cả loại</button>
+              <button type="button" class="filter-chip" data-type-filter="folder">📁 Folder</button>
+              <button type="button" class="filter-chip" data-type-filter="pdf">📕 PDF</button>
+              <button type="button" class="filter-chip" data-type-filter="doc">📝 Docs</button>
+              <button type="button" class="filter-chip" data-type-filter="slide">🖥️ Slides</button>
+              <button type="button" class="filter-chip" data-type-filter="sheet">📊 Sheets</button>
+              <button type="button" class="filter-chip" data-type-filter="youtube">▶️ YouTube</button>
+              <button type="button" class="filter-chip" data-type-filter="github">💻 GitHub</button>
+              <button type="button" class="filter-chip" data-type-filter="web">🌐 Web</button>
+            </div>
+
+            <div class="docs-filter-row">
+              <div id="docsStatusFilterGroup" class="status-filter-group" role="group" aria-label="Lọc theo trạng thái ôn tập">
+                <button type="button" class="status-filter-btn is-active" data-status-filter="all">Mọi trạng thái</button>
+                <button type="button" class="status-filter-btn" data-status-filter="todo">○ Chưa học</button>
+                <button type="button" class="status-filter-btn" data-status-filter="studying">◐ Đang học</button>
+                <button type="button" class="status-filter-btn" data-status-filter="done">● Đã xong</button>
+              </div>
+
+              <button type="button" id="btnResetDocsFilters" class="btn btn-xs btn-ghost is-hidden">
+                ✕ Xóa bộ lọc
+              </button>
+            </div>
+          </div>
+
+          <!-- Resource Cards Grid / List -->
+          <div id="resourcesContainer" class="resources-container view-grid" aria-live="polite">
+            <!-- Rendered dynamically by Agent 3 -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="docsEmptyState" class="empty-state is-hidden">
+            <span class="empty-state-icon" aria-hidden="true">📭</span>
+            <h2 class="empty-state-title">Không tìm thấy học liệu phù hợp</h2>
+            <p id="docsEmptyMessage" class="empty-state-desc">
+              Thử thay đổi bộ lọc, từ khóa tìm kiếm hoặc dán nhanh một đường dẫn tài liệu mới ở thanh phía trên.
+            </p>
+            <div class="empty-state-actions">
+              <button type="button" id="btnEmptyResetFilters" class="btn btn-outline">↺ Đặt lại bộ lọc</button>
+              <button type="button" id="btnEmptyAddResource" class="btn btn-primary">＋ Thêm tài liệu mới</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 2: THỜI KHÓA BIỂU (#viewTimetable)
+             ================================================================ -->
+        <section id="viewTimetable" class="app-view" data-view-panel="timetable" aria-labelledby="timetableHeading">
+          <div class="view-header">
+            <div class="view-heading-group">
+              <h1 id="timetableHeading" class="view-title">Thời khóa biểu Học kỳ</h1>
+              <p id="timetableSubheading" class="view-subtitle">
+                Lịch học theo tuần chuẩn ISO 8601, phòng học, cơ sở và liên kết một chạm tới kho tài liệu môn
+              </p>
+            </div>
+
+            <div class="view-toolbar">
+              <button type="button" id="btnOpenSlotModal" class="btn btn-primary">
+                ＋ Thêm ca học
+              </button>
+            </div>
+          </div>
+
+          <!-- Today's Classes Highlight Banner -->
+          <section id="timetableTodayBanner" class="today-schedule-banner" aria-label="Lịch học hôm nay">
+            <div class="today-banner-header">
+              <h2 id="todayBannerTitle" class="today-banner-title">📍 Lịch học hôm nay</h2>
+              <span id="todayBannerMeta" class="badge exam-ck mono">--</span>
+            </div>
+            <div id="todayBannerSlots" class="today-banner-slots">
+              <!-- Rendered dynamically by Agent 3 -->
+            </div>
+          </section>
+
+          <!-- ISO Week Navigation Bar -->
+          <div id="timetableWeekBar" class="timetable-week-bar">
+            <div class="week-nav-cluster">
+              <button type="button" id="btnPrevWeek" class="btn btn-outline btn-sm" aria-label="Xem tuần trước">
+                ◀ Tuần trước
+              </button>
+              <div class="week-current-display">
+                <span id="timetableWeekLabel" class="week-badge mono">Tuần --</span>
+                <span id="timetableDateRange" class="week-date-range">--/-- – --/--</span>
+              </div>
+              <button type="button" id="btnNextWeek" class="btn btn-outline btn-sm" aria-label="Xem tuần sau">
+                Tuần sau ▶
+              </button>
+            </div>
+
+            <div class="week-mode-cluster">
+              <button type="button" id="btnTodayWeek" class="btn btn-soft btn-sm">
+                📍 Hôm nay
+              </button>
+              <button type="button" id="btnToggleAllWeeks" class="btn btn-outline btn-sm" aria-pressed="false">
+                🗓️ Tất cả tuần
+              </button>
+              <select id="timetableSemesterFilter" class="form-select btn-sm" style="width: auto; font-weight: 600;" aria-label="Chọn học kỳ thời khóa biểu">
+                <option value="HK262">HK262 (HK2 26-27)</option>
+                <option value="HK261">HK261 (HK1 26-27)</option>
+              </select>
+              <select id="timetableCampusFilter" class="form-select btn-sm" style="width: auto;" aria-label="Lọc theo cơ sở học">
+                <option value="all">Mọi cơ sở</option>
+                <option value="CS1">Cơ sở 1 (LTK)</option>
+                <option value="CS2">Cơ sở 2 (Dĩ An)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Mobile / Tablet Day Selector Tabs (T2 .. CN) -->
+          <div id="mobileDayTabs" class="mobile-day-tabs" role="tablist" aria-label="Chọn thứ trong tuần">
+            <button type="button" id="dayTab2" class="day-tab-btn is-active" data-day="2" role="tab" aria-selected="true">
+              <span class="day-tab-short">T2</span>
+              <span class="day-tab-date">--/--</span>
+              <span class="day-tab-dot" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="dayTab3" class="day-tab-btn" data-day="3" role="tab" aria-selected="false">
+              <span class="day-tab-short">T3</span>
+              <span class="day-tab-date">--/--</span>
+              <span class="day-tab-dot" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="dayTab4" class="day-tab-btn" data-day="4" role="tab" aria-selected="false">
+              <span class="day-tab-short">T4</span>
+              <span class="day-tab-date">--/--</span>
+              <span class="day-tab-dot" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="dayTab5" class="day-tab-btn" data-day="5" role="tab" aria-selected="false">
+              <span class="day-tab-short">T5</span>
+              <span class="day-tab-date">--/--</span>
+              <span class="day-tab-dot" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="dayTab6" class="day-tab-btn" data-day="6" role="tab" aria-selected="false">
+              <span class="day-tab-short">T6</span>
+              <span class="day-tab-date">--/--</span>
+              <span class="day-tab-dot" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="dayTab7" class="day-tab-btn" data-day="7" role="tab" aria-selected="false">
+              <span class="day-tab-short">T7</span>
+              <span class="day-tab-date">--/--</span>
+              <span class="day-tab-dot" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="dayTab8" class="day-tab-btn" data-day="8" role="tab" aria-selected="false">
+              <span class="day-tab-short">CN</span>
+              <span class="day-tab-date">--/--</span>
+              <span class="day-tab-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <!-- 7-Column Weekly Timetable Grid -->
+          <div id="timetableGrid" class="timetable-grid" role="region" aria-label="Lưới thời khóa biểu từ Thứ Hai đến Chủ Nhật">
+            <div id="timetableDay2" class="timetable-day-col is-selected-day" data-day="2">
+              <div class="day-col-header">
+                <span class="day-col-name">Thứ Hai</span>
+                <span class="day-col-date">--/--</span>
+              </div>
+              <div class="day-slots-list"></div>
+            </div>
+            <div id="timetableDay3" class="timetable-day-col" data-day="3">
+              <div class="day-col-header">
+                <span class="day-col-name">Thứ Ba</span>
+                <span class="day-col-date">--/--</span>
+              </div>
+              <div class="day-slots-list"></div>
+            </div>
+            <div id="timetableDay4" class="timetable-day-col" data-day="4">
+              <div class="day-col-header">
+                <span class="day-col-name">Thứ Tư</span>
+                <span class="day-col-date">--/--</span>
+              </div>
+              <div class="day-slots-list"></div>
+            </div>
+            <div id="timetableDay5" class="timetable-day-col" data-day="5">
+              <div class="day-col-header">
+                <span class="day-col-name">Thứ Năm</span>
+                <span class="day-col-date">--/--</span>
+              </div>
+              <div class="day-slots-list"></div>
+            </div>
+            <div id="timetableDay6" class="timetable-day-col" data-day="6">
+              <div class="day-col-header">
+                <span class="day-col-name">Thứ Sáu</span>
+                <span class="day-col-date">--/--</span>
+              </div>
+              <div class="day-slots-list"></div>
+            </div>
+            <div id="timetableDay7" class="timetable-day-col" data-day="7">
+              <div class="day-col-header">
+                <span class="day-col-name">Thứ Bảy</span>
+                <span class="day-col-date">--/--</span>
+              </div>
+              <div class="day-slots-list"></div>
+            </div>
+            <div id="timetableDay8" class="timetable-day-col" data-day="8">
+              <div class="day-col-header">
+                <span class="day-col-name">Chủ Nhật</span>
+                <span class="day-col-date">--/--</span>
+              </div>
+              <div class="day-slots-list"></div>
+            </div>
+          </div>
+
+          <!-- Unscheduled Courses / Projects -->
+          <section id="unscheduledSection" class="unscheduled-section" aria-labelledby="unscheduledHeading">
+            <div class="unscheduled-header">
+              <h2 id="unscheduledHeading" class="unscheduled-title">📌 Môn / Đồ án chưa phân lịch cố định</h2>
+              <span id="unscheduledCount" class="badge mono">0</span>
+            </div>
+            <div id="unscheduledList" class="unscheduled-grid">
+              <!-- Rendered dynamically by Agent 3 -->
+            </div>
+          </section>
+        </section>
+
+        <!-- ================================================================
+             VIEW 3: LỊCH THI & ĐẾM NGƯỢC (#viewExams)
+             ================================================================ -->
+        <section id="viewExams" class="app-view" data-view-panel="exams" aria-labelledby="examsHeading">
+          <div class="view-header">
+            <div class="view-heading-group">
+              <h1 id="examsHeading" class="view-title">Lịch thi &amp; Đếm ngược</h1>
+              <p class="view-subtitle">
+                Theo dõi sát mốc thi Giữa kỳ, Cuối kỳ, Bảo vệ BTL và vật dụng được phép mang vào phòng thi
+              </p>
+            </div>
+
+            <div class="view-toolbar">
+              <select id="examTypeFilter" class="form-select btn-sm" style="width: auto;" aria-label="Lọc theo hình thức thi">
+                <option value="all">Tất cả kỳ thi</option>
+                <option value="CK">Cuối kỳ (CK)</option>
+                <option value="GK">Giữa kỳ (GK)</option>
+                <option value="BTL">Bảo vệ BTL</option>
+              </select>
+              <button type="button" id="btnOpenExamModal" class="btn btn-primary">
+                ＋ Thêm lịch thi
+              </button>
+            </div>
+          </div>
+
+          <!-- Next Exam Spotlight Hero Card -->
+          <article id="examHeroCard" class="exam-hero-card urgency-calm" aria-label="Kỳ thi sắp diễn ra gần nhất">
+            <div class="hero-exam-main">
+              <div class="hero-badges-row">
+                <span id="heroExamTypeBadge" class="badge exam-ck">Cuối kỳ</span>
+                <span id="heroExamUrgencyBadge" class="urgency-pill urgency-calm">Sắp tới</span>
+                <span id="heroExamCampusBadge" class="campus-badge campus-cs1">CS1</span>
+              </div>
+
+              <div>
+                <h2 id="heroExamTitle" class="hero-exam-title">Đang tải lịch thi...</h2>
+                <p id="heroExamCodeMeta" class="hero-exam-meta mono">--</p>
+              </div>
+
+              <div id="heroExamDetails" class="hero-info-pills">
+                <span id="heroExamDatePill" class="hero-info-pill mono">📅 --/--/----</span>
+                <span id="heroExamTimePill" class="hero-info-pill mono">⏰ --:-- (-- phút)</span>
+                <span id="heroExamRoomPill" class="hero-info-pill">🏫 Phòng --</span>
+              </div>
+
+              <div id="heroExamMaterials" class="exam-materials-box">
+                📋 Lưu ý phòng thi &amp; tài liệu: --
+              </div>
+
+              <div class="hero-actions">
+                <button type="button" id="btnHeroStudyDocs" class="btn btn-primary">
+                  📚 Ôn tài liệu môn này
+                </button>
+                <button type="button" id="btnHeroEditExam" class="btn btn-outline">
+                  ✏️ Chỉnh sửa
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-countdown-grid" aria-label="Đồng hồ đếm ngược chi tiết">
+              <div class="countdown-box">
+                <span id="heroDays" class="countdown-num">00</span>
+                <span class="countdown-unit">Ngày</span>
+              </div>
+              <div class="countdown-box">
+                <span id="heroHours" class="countdown-num">00</span>
+                <span class="countdown-unit">Giờ</span>
+              </div>
+              <div class="countdown-box">
+                <span id="heroMinutes" class="countdown-num">00</span>
+                <span class="countdown-unit">Phút</span>
+              </div>
+              <div class="countdown-box">
+                <span id="heroSeconds" class="countdown-num">00</span>
+                <span class="countdown-unit">Giây</span>
+              </div>
+            </div>
+          </article>
+
+          <div id="examHeroEmpty" class="empty-state is-hidden">
+            <span class="empty-state-icon" aria-hidden="true">🎉</span>
+            <h2 class="empty-state-title">Chưa có kỳ thi nào sắp tới</h2>
+            <p class="empty-state-desc">Bạn có thể thêm lịch thi Giữa kỳ, Cuối kỳ hoặc lịch Bảo vệ BTL để theo dõi đếm ngược tự động.</p>
+            <div class="empty-state-actions">
+              <button type="button" id="btnHeroEmptyAddExam" class="btn btn-primary">＋ Thêm lịch thi đầu tiên</button>
+            </div>
+          </div>
+
+          <!-- Upcoming Exams Grid -->
+          <div id="upcomingExamsSection" class="sidebar-section" style="gap: 12px;">
+            <div class="exams-section-header">
+              <h2 class="exams-section-title">Danh sách kỳ thi sắp tới</h2>
+              <span id="upcomingExamsCount" class="badge mono">0</span>
+            </div>
+
+            <div id="upcomingExamsGrid" class="exams-grid">
+              <!-- Rendered dynamically by Agent 3 -->
+            </div>
+
+            <div id="examsEmptyState" class="empty-state is-hidden">
+              <span class="empty-state-icon" aria-hidden="true">🗓️</span>
+              <h3 class="empty-state-title">Không có lịch thi khớp bộ lọc</h3>
+              <p class="empty-state-desc">Hãy chọn lại bộ lọc loại kỳ thi hoặc bổ sung lịch thi mới.</p>
+            </div>
+          </div>
+
+          <!-- Past Exams Collapsible -->
+          <details id="pastExamsDetails" class="past-exams-details">
+            <summary class="past-exams-summary">
+              <span>🗂️ Kỳ thi đã hoàn thành</span>
+              <span id="pastExamsCount" class="badge mono">0</span>
+            </summary>
+            <div id="pastExamsList" class="past-exams-list">
+              <!-- Rendered dynamically by Agent 3 -->
+            </div>
+          </details>
+        </section>
+      </main>
+
+      <!-- ================================================================
+           SINGLE-DOM FOCUS POMODORO PANEL (#focusPanel)
+           Desktop/Tablet (>= 768px): Floating Popover anchored under Topbar
+           Mobile (< 768px): Full-width screen inside .main-area on "Focus" tab
+           ================================================================ -->
+      <aside id="focusPanel" class="focus-panel" data-view-panel="focus" data-mode="focus" aria-label="Đồng hồ Focus Pomodoro">
+        <div class="focus-panel-inner">
+          <div class="focus-header">
+            <div>
+              <h2 class="focus-title">🍅 Focus Pomodoro</h2>
+              <p id="focusStatusText" class="focus-subtitle">Sẵn sàng tập trung sâu</p>
+            </div>
+            <button type="button" id="btnCloseFocusPopover" class="icon-btn focus-close-btn" aria-label="Đóng bảng Focus">
+              ✕
+            </button>
+          </div>
+
+          <!-- Session Mode Tabs -->
+          <div id="focusModeTabs" class="focus-mode-tabs" role="tablist" aria-label="Chế độ Pomodoro">
+            <button type="button" id="btnModeFocus" class="focus-mode-btn is-active" data-focus-mode="focus" role="tab" aria-selected="true">
+              Tập trung
+            </button>
+            <button type="button" id="btnModeShort" class="focus-mode-btn" data-focus-mode="short" role="tab" aria-selected="false">
+              Nghỉ ngắn
+            </button>
+            <button type="button" id="btnModeLong" class="focus-mode-btn" data-focus-mode="long" role="tab" aria-selected="false">
+              Nghỉ dài
+            </button>
+          </div>
+
+          <!-- Quick Duration Presets & Custom Input -->
+          <div id="focusPresetRow" class="focus-preset-row">
+            <div class="preset-chips" role="group" aria-label="Chọn nhanh thời lượng">
+              <button type="button" class="preset-chip is-active" data-focus-preset="25">25p</button>
+              <button type="button" class="preset-chip" data-focus-preset="45">45p</button>
+              <button type="button" class="preset-chip" data-focus-preset="60">60p</button>
+            </div>
+            <label class="custom-min-wrap" for="focusCustomMinutes">
+              <span>Phút:</span>
+              <input
+                type="number"
+                id="focusCustomMinutes"
+                class="form-input custom-min-input mono"
+                min="1"
+                max="180"
+                value="25"
+                aria-label="Nhập số phút tùy ý"
+              >
+            </label>
+          </div>
+
+          <!-- Optional Subject Target -->
+          <select id="focusSubjectSelect" class="form-select" aria-label="Chọn môn học đang tập trung ôn tập">
+            <option value="">🎯 Chọn môn đang ôn tập (tuỳ chọn)</option>
+          </select>
+
+          <!-- SVG Countdown Ring -->
+          <div class="focus-ring-wrap">
+            <svg class="focus-ring-svg" viewBox="0 0 204 204" aria-hidden="true">
+              <circle class="focus-ring-track" cx="102" cy="102" r="90"></circle>
+              <circle
+                id="focusRingProgress"
+                class="focus-ring-progress"
+                cx="102"
+                cy="102"
+                r="90"
+                stroke-dasharray="565.49"
+                stroke-dashoffset="0"
+              ></circle>
+            </svg>
+            <div class="focus-ring-center">
+              <div id="focusTimerDisplay" class="focus-time-display mono">25:00</div>
+              <span id="focusModeBadge" class="focus-session-label">Phiên Tập trung</span>
+            </div>
+          </div>
+
+          <!-- Timer Controls -->
+          <div class="focus-controls-row">
+            <button type="button" id="btnFocusStartPause" class="btn btn-primary focus-main-btn">
+              ▶ Bắt đầu
+            </button>
+            <button type="button" id="btnFocusReset" class="btn btn-outline" aria-label="Đặt lại đồng hồ" title="Đặt lại">
+              ↺ Đặt lại
+            </button>
+            <button type="button" id="btnFocusSkip" class="btn btn-ghost" aria-label="Bỏ qua phiên hiện tại" title="Chuyển phiên kế tiếp">
+              ⏭ Bỏ qua
+            </button>
+          </div>
+
+          <!-- Offline Web Audio Ambient Sound -->
+          <div class="focus-sound-box">
+            <div id="focusSoundGroup" class="sound-btn-group" role="group" aria-label="Âm thanh nền tập trung offline">
+              <button type="button" id="btnSoundOff" class="sound-btn is-active" data-sound="off">🔇 Tắt</button>
+              <button type="button" id="btnSoundRain" class="sound-btn" data-sound="rain">🌧️ Tiếng mưa</button>
+              <button type="button" id="btnSoundBrown" class="sound-btn" data-sound="brown">🌊 Nhiễu nâu</button>
+            </div>
+            <div class="volume-row">
+              <label for="focusVolumeSlider">🔈 Âm lượng</label>
+              <input
+                type="range"
+                id="focusVolumeSlider"
+                class="volume-slider"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Điều chỉnh âm lượng tiếng nền"
+              >
+              <span id="focusVolumeValue" class="volume-value mono">50%</span>
+            </div>
+          </div>
+
+          <!-- Daily Stats & 7-Day Bar Chart -->
+          <div class="focus-stats-box">
+            <div class="focus-stats-summary">
+              <div class="focus-stat-pill">
+                <span>Hôm nay hoàn thành</span>
+                <span><strong id="focusTodaySessions" class="mono">0</strong> phiên</span>
+              </div>
+              <div class="focus-stat-pill">
+                <span>Tổng thời gian tập trung</span>
+                <span><strong id="focusTodayMinutes" class="mono">0</strong> phút</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="sidebar-progress-top" style="margin-bottom: 4px;">
+                <span>7 ngày gần nhất (phút)</span>
+              </div>
+              <div id="focusHistoryChart" class="focus-history-chart" role="img" aria-label="Biểu đồ phút tập trung 7 ngày gần nhất">
+                <!-- Rendered dynamically by Agent 3 -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (< 768px) -->
+    <nav id="mobileBottomNav" class="bottom-nav" aria-label="Điều hướng chính trên điện thoại">
+      <button type="button" id="mNavDocs" class="bottom-nav-btn is-active" data-view="docs">
+        <span class="bottom-nav-icon" aria-hidden="true">📚</span>
+        <span class="bottom-nav-label">Tài liệu</span>
+      </button>
+      <button type="button" id="mNavTimetable" class="bottom-nav-btn" data-view="timetable">
+        <span class="bottom-nav-icon" aria-hidden="true">🗓️</span>
+        <span class="bottom-nav-label">TKB</span>
+      </button>
+      <button type="button" id="mNavExams" class="bottom-nav-btn" data-view="exams">
+        <span class="bottom-nav-icon" aria-hidden="true">⏳</span>
+        <span class="bottom-nav-label">Lịch thi</span>
+      </button>
+      <button type="button" id="mNavFocus" class="bottom-nav-btn" data-view="focus">
+        <span class="bottom-nav-icon" aria-hidden="true">🍅</span>
+        <span class="bottom-nav-label">Focus</span>
+        <span id="mNavFocusDot" class="bottom-nav-live-dot is-hidden" aria-hidden="true"></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 1: ADD / EDIT RESOURCE (#resourceModal)
+       ====================================================================== -->
+  <div id="resourceModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="resourceModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h2 id="resourceModalTitle" class="modal-title">Thêm tài liệu học tập</h2>
+        </div>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="resourceModal" aria-label="Đóng cửa sổ">
+          ✕
+        </button>
+      </div>
+
+      <form id="resourceForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="resFormId">
+
+          <div class="form-field">
+            <label class="form-label" for="resFormUrl">
+              <span>Đường dẫn tài liệu (URL) *</span>
+              <span id="resFormDetectedBadge" class="badge type-web is-hidden">🌐 Web</span>
+            </label>
+            <input
+              type="url"
+              id="resFormUrl"
+              class="form-input"
+              placeholder="https://drive.google.com/... hoặc link PDF, YouTube, GitHub..."
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="resFormTitle">Tiêu đề hiển thị *</label>
+            <input
+              type="text"
+              id="resFormTitle"
+              class="form-input"
+              placeholder="VD: Đề cương & Slide Quỹ đạo Nghiệm số — Chương 4"
+              required
+            >
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="resFormSubject">Môn học</label>
+              <select id="resFormSubject" class="form-select">
+                <option value="">-- Chưa phân môn --</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="resFormType">Loại học liệu</label>
+              <select id="resFormType" class="form-select">
+                <option value="folder">📁 Thư mục Drive</option>
+                <option value="pdf">📕 Tài liệu PDF</option>
+                <option value="doc">📝 Google Docs</option>
+                <option value="sheet">📊 Google Sheets</option>
+                <option value="slide">🖥️ Google Slides</option>
+                <option value="youtube">▶️ YouTube Video</option>
+                <option value="github">💻 GitHub Repo</option>
+                <option value="web">🌐 Trang Web</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="resFormStatus">Trạng thái học</label>
+              <select id="resFormStatus" class="form-select">
+                <option value="todo">○ Chưa học</option>
+                <option value="studying">◐ Đang học</option>
+                <option value="done">● Đã xong</option>
+              </select>
+            </div>
+
+            <div class="form-field" style="justify-content: flex-end;">
+              <label class="checkbox-inline-label" for="resFormPinned">
+                <input type="checkbox" id="resFormPinned" class="checklist-checkbox">
+                <span>⭐ Ghim lên đầu danh sách</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="resFormTags">Nhãn từ khóa (cách nhau bằng dấu phẩy)</label>
+            <input
+              type="text"
+              id="resFormTags"
+              class="form-input"
+              placeholder="VD: HK261, Bode, Routh-Hurwitz, đề cuối kỳ"
+            >
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="resFormNote">Ghi chú trọng tâm</label>
+            <textarea
+              id="resFormNote"
+              class="form-textarea"
+              rows="2"
+              placeholder="Tóm tắt phần quan trọng cần lưu ý khi ôn tập tài liệu này..."
+            ></textarea>
+          </div>
+
+          <!-- Checklist Builder -->
+          <div class="checklist-builder">
+            <label class="form-label" for="resChecklistInput">
+              <span>✅ Checklist mục tiêu ôn tập trên thẻ</span>
+              <span class="form-hint">Tick hoàn thành trực tiếp ngoài danh sách</span>
+            </label>
+            <div class="checklist-draft-input-row">
+              <input
+                type="text"
+                id="resChecklistInput"
+                class="form-input"
+                placeholder="Nhập đầu việc ôn tập rồi nhấn Thêm..."
+              >
+              <button type="button" id="btnAddChecklistDraft" class="btn btn-soft">
+                ＋ Thêm
+              </button>
+            </div>
+            <ul id="resChecklistDraftList" class="checklist-draft-list" aria-label="Danh sách mục tiêu checklist">
+              <!-- Draft checklist items rendered by Agent 3 -->
+            </ul>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btnDeleteResourceModal" class="btn btn-danger-ghost is-hidden">
+            🗑️ Xóa tài liệu
+          </button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-outline" data-close-modal="resourceModal">Hủy</button>
+            <button type="submit" id="btnSaveResource" class="btn btn-primary">Lưu tài liệu</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: EMBEDDED RESOURCE PREVIEW (#previewModal)
+       ====================================================================== -->
+  <div id="previewModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-preview">
+      <div class="modal-sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span id="previewModalBadge" class="badge type-pdf">📕 PDF</span>
+          <h2 id="previewModalTitle" class="modal-title">Xem trước tài liệu</h2>
+        </div>
+        <div class="topbar-actions">
+          <a
+            id="previewExternalLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-sm btn-primary"
+          >
+            Mở tab mới ↗
+          </a>
+          <button type="button" class="icon-btn modal-close-btn" data-close-modal="previewModal" aria-label="Đóng xem trước">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body preview-modal-body">
+        <div id="previewFrameWrap" class="preview-frame-wrap">
+          <iframe
+            id="previewIframe"
+            class="preview-iframe"
+            title="Khung xem trước học liệu"
+            referrerpolicy="no-referrer-when-downgrade"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowfullscreen
+          ></iframe>
+        </div>
+
+        <div id="previewFallbackBox" class="preview-fallback-box is-hidden">
+          <span class="empty-state-icon" aria-hidden="true">🔗</span>
+          <h3 class="empty-state-title">Nguồn này không hỗ trợ nhúng trực tiếp</h3>
+          <p class="empty-state-desc">
+            Thư mục Google Drive, kho mã nguồn GitHub hoặc trang web bảo mật chặn khung nhúng iframe. Bạn hãy mở trực tiếp trong tab mới để xem đầy đủ.
+          </p>
+          <div id="previewFallbackUrl" class="preview-fallback-url">--</div>
+          <a
+            id="previewFallbackOpenBtn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+          >
+            🚀 Mở trực tiếp trong tab mới ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: ADD / EDIT SUBJECT (#subjectModal)
+       ====================================================================== -->
+  <div id="subjectModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="subjectModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="subjectModalTitle" class="modal-title">Thêm môn học</h2>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="subjectModal" aria-label="Đóng cửa sổ">
+          ✕
+        </button>
+      </div>
+
+      <form id="subjectForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="subFormId">
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="subFormCode">Mã môn học</label>
+              <input
+                type="text"
+                id="subFormCode"
+                class="form-input mono"
+                placeholder="VD: EE2019"
+                maxlength="16"
+              >
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="subFormIcon">Biểu tượng (Emoji)</label>
+              <input
+                type="text"
+                id="subFormIcon"
+                class="form-input"
+                value="📚"
+                maxlength="4"
+              >
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="subFormName">Tên môn học *</label>
+            <input
+              type="text"
+              id="subFormName"
+              class="form-input"
+              placeholder="VD: Cơ sở Điều khiển Tự động"
+              required
+            >
+          </div>
+
+          <div class="form-field">
+            <span class="form-label">Chọn nhanh biểu tượng</span>
+            <div id="subEmojiPresets" class="swatch-row">
+              <button type="button" class="emoji-chip" data-emoji="🎛️">🎛️</button>
+              <button type="button" class="emoji-chip" data-emoji="⚡">⚡</button>
+              <button type="button" class="emoji-chip" data-emoji="🤖">🤖</button>
+              <button type="button" class="emoji-chip" data-emoji="🧠">🧠</button>
+              <button type="button" class="emoji-chip" data-emoji="📐">📐</button>
+              <button type="button" class="emoji-chip" data-emoji="💻">💻</button>
+              <button type="button" class="emoji-chip" data-emoji="📡">📡</button>
+              <button type="button" class="emoji-chip" data-emoji="🔬">🔬</button>
+              <button type="button" class="emoji-chip" data-emoji="📚">📚</button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="subFormColor">Màu nhận diện môn học</label>
+            <div class="swatch-row">
+              <input type="color" id="subFormColor" value="#4f46e5" style="width: 42px; height: 36px; border: none; background: transparent; cursor: pointer;">
+              <div id="subColorSwatches" class="swatch-row">
+                <button type="button" class="color-swatch is-active" data-color="#4f46e5" style="background-color: #4f46e5;" aria-label="Màu Indigo"></button>
+                <button type="button" class="color-swatch" data-color="#2563eb" style="background-color: #2563eb;" aria-label="Màu Xanh dương"></button>
+                <button type="button" class="color-swatch" data-color="#0891b2" style="background-color: #0891b2;" aria-label="Màu Cyan"></button>
+                <button type="button" class="color-swatch" data-color="#0d9488" style="background-color: #0d9488;" aria-label="Màu Ngọc lam"></button>
+                <button type="button" class="color-swatch" data-color="#16a34a" style="background-color: #16a34a;" aria-label="Màu Xanh lá"></button>
+                <button type="button" class="color-swatch" data-color="#ea580c" style="background-color: #ea580c;" aria-label="Màu Cam"></button>
+                <button type="button" class="color-swatch" data-color="#e11d48" style="background-color: #e11d48;" aria-label="Màu Đỏ hồng"></button>
+                <button type="button" class="color-swatch" data-color="#9333ea" style="background-color: #9333ea;" aria-label="Màu Tím"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btnDeleteSubject" class="btn btn-danger-ghost is-hidden">
+            🗑️ Xóa môn
+          </button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-outline" data-close-modal="subjectModal">Hủy</button>
+            <button type="submit" id="btnSaveSubject" class="btn btn-primary">Lưu môn học</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 4: ADD / EDIT TIMETABLE SLOT (#slotModal)
+       ====================================================================== -->
+  <div id="slotModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="slotModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="slotModalTitle" class="modal-title">Thêm ca học vào Thời khóa biểu</h2>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="slotModal" aria-label="Đóng cửa sổ">
+          ✕
+        </button>
+      </div>
+
+      <form id="slotForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="slotFormId">
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="slotFormSemester">Học kỳ</label>
+              <select id="slotFormSemester" class="form-select">
+                <option value="HK262">HK262 (HK2 2026–2027)</option>
+                <option value="HK261">HK261 (HK1 2026–2027)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="slotFormSessionType">Hình thức buổi học</label>
+              <select id="slotFormSessionType" class="form-select">
+                <option value="LT">LT — Lý thuyết</option>
+                <option value="BT/TN">BT/TN — Bài tập / Thí nghiệm</option>
+                <option value="SHSV">SHSV — Sinh hoạt sinh viên</option>
+                <option value="PENDING">⏳ Chờ phân lịch</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="slotFormSubject">Liên kết môn học có sẵn</label>
+            <select id="slotFormSubject" class="form-select">
+              <option value="">-- Chọn môn để tự điền mã &amp; tên --</option>
+            </select>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="slotFormCode">Mã môn</label>
+              <input type="text" id="slotFormCode" class="form-input mono" placeholder="VD: EE2019">
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="slotFormGroup">Nhóm / Tổ lớp</label>
+              <input type="text" id="slotFormGroup" class="form-input mono" placeholder="VD: L01 hoặc P02">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="slotFormName">Tên học phần / Buổi học *</label>
+            <input type="text" id="slotFormName" class="form-input" placeholder="VD: Cơ sở Điều khiển Tự động" required>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="slotFormDay">Thứ trong tuần</label>
+              <select id="slotFormDay" class="form-select">
+                <option value="">📌 Chưa xếp lịch cố định</option>
+                <option value="2">Thứ Hai</option>
+                <option value="3">Thứ Ba</option>
+                <option value="4">Thứ Tư</option>
+                <option value="5">Thứ Năm</option>
+                <option value="6">Thứ Sáu</option>
+                <option value="7">Thứ Bảy</option>
+                <option value="8">Chủ Nhật</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="slotFormCampus">Cơ sở học</label>
+              <select id="slotFormCampus" class="form-select">
+                <option value="CS1">CS1 — Lý Thường Kiệt</option>
+                <option value="CS2">CS2 — Dĩ An</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="slotFormPeriods">Tiết học</label>
+              <input type="text" id="slotFormPeriods" class="form-input mono" placeholder="VD: 1 - 3">
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="slotFormTime">Khung giờ</label>
+              <input type="text" id="slotFormTime" class="form-input mono" placeholder="VD: 07:00 - 09:50">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="slotFormRoom">Phòng học</label>
+              <input type="text" id="slotFormRoom" class="form-input" placeholder="VD: H6-302">
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="slotFormWeeks">Tuần học ISO</label>
+              <input type="text" id="slotFormWeeks" class="form-input mono" placeholder="VD: 36-42, 44-52">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="slotFormNote">Ghi chú ca học</label>
+            <textarea id="slotFormNote" class="form-textarea" rows="2" placeholder="VD: Mang laptop thực hành, chuẩn bị bài tiền thí nghiệm..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btnDeleteSlotModal" class="btn btn-danger-ghost is-hidden">
+            🗑️ Xóa ca học
+          </button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-outline" data-close-modal="slotModal">Hủy</button>
+            <button type="submit" id="btnSaveSlot" class="btn btn-primary">Lưu ca học</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 5: ADD / EDIT EXAM (#examModal)
+       ====================================================================== -->
+  <div id="examModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="examModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="examModalTitle" class="modal-title">Thêm lịch thi / Bảo vệ BTL</h2>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="examModal" aria-label="Đóng cửa sổ">
+          ✕
+        </button>
+      </div>
+
+      <form id="examForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="examFormId">
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="examFormSubject">Liên kết môn học</label>
+              <select id="examFormSubject" class="form-select">
+                <option value="">-- Chọn môn để tự điền --</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="examFormType">Hình thức thi</label>
+              <select id="examFormType" class="form-select">
+                <option value="CK">Cuối kỳ (CK)</option>
+                <option value="GK">Giữa kỳ (GK)</option>
+                <option value="BTL">Bảo vệ BTL</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="examFormCode">Mã môn</label>
+              <input type="text" id="examFormCode" class="form-input mono" placeholder="VD: EE2019">
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="examFormGroup">Nhóm / Lớp</label>
+              <input type="text" id="examFormGroup" class="form-input mono" placeholder="VD: L01">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="examFormName">Tên môn thi *</label>
+            <input type="text" id="examFormName" class="form-input" placeholder="VD: Cơ sở Điều khiển Tự động" required>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-field">
+              <label class="form-label" for="examFormDate">Ngày thi *</label>
+              <input type="date" id="examFormDate" class="form-input mono" required>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="examFormStartTime">Giờ bắt đầu *</label>
+              <input type="time" id="examFormStartTime" class="form-input mono" value="07:30" required>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="examFormDuration">Thời lượng (phút)</label>
+              <input type="number" id="examFormDuration" class="form-input mono" min="10" max="600" value="90">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="examFormRoom">Phòng thi</label>
+              <input type="text" id="examFormRoom" class="form-input" placeholder="VD: H6-301">
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="examFormCampus">Cơ sở thi</label>
+              <select id="examFormCampus" class="form-select">
+                <option value="CS1">CS1 — Lý Thường Kiệt</option>
+                <option value="CS2">CS2 — Dĩ An</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="examFormMaterials">Lưu ý tài liệu &amp; vật dụng phòng thi</label>
+            <textarea
+              id="examFormMaterials"
+              class="form-textarea"
+              rows="3"
+              placeholder="VD: Được mang 01 tờ giấy A4 viết tay 2 mặt, máy tính bỏ túi không lập trình, thẻ sinh viên..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btnDeleteExamModal" class="btn btn-danger-ghost is-hidden">
+            🗑️ Xóa lịch thi
+          </button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-outline" data-close-modal="examModal">Hủy</button>
+            <button type="submit" id="btnSaveExam" class="btn btn-primary">Lưu lịch thi</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 6: CONFIRMATION DIALOG (#confirmModal)
+       ====================================================================== -->
+  <div id="confirmModal" class="modal-overlay" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalMessage" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="confirmModalTitle" class="modal-title">Xác nhận thao tác</h2>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="confirmModal" aria-label="Đóng hộp thoại">
+          ✕
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="margin: 0; color: var(--text-secondary);">
+          Bạn có chắc chắn muốn thực hiện thao tác này không?
+        </p>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" id="btnConfirmCancel" class="btn btn-outline" data-close-modal="confirmModal">Hủy bỏ</button>
+          <button type="button" id="btnConfirmAccept" class="btn btn-danger">Xác nhận</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications Container -->
+  <div id="toastContainer" class="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

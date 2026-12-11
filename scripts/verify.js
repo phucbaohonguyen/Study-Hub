@@ -24,6 +24,15 @@ function verifyStaticIntegrity() {
   // 1. Backup snapshot
   const backupText = readText('data/study-data.hk261.backup.js');
   new vm.Script(backupText, { filename: 'data/study-data.hk261.backup.js' });
+  [
+    'data/study-data.viamlab.backup.js',
+    'js/store.viamlab.backup.js',
+    'js/app.viamlab.backup.js',
+    'index.viamlab.backup.html',
+    'scripts/verify.viamlab.backup.js'
+  ].forEach((bPath) => {
+    readText(bPath);
+  });
 
   // 2. JSON files
   const manifest = JSON.parse(readText('manifest.json'));
@@ -38,12 +47,22 @@ function verifyStaticIntegrity() {
     'js/docs.js',
     'js/schedule.js',
     'js/focus.js',
+    'js/viamlab.js',
     'js/app.js',
     'scripts/verify.js'
   ];
 
   const html = readText('index.html');
   assert.ok(!/type\s*=\s*["']module["']/i.test(html), 'index.html must not use type="module"');
+
+  const VIAM_DRIVE_URL = 'https://drive.google.com/drive/folders/1JSTUZJqAZ4KijzpY861trTFSSIvYAFJa?usp=sharing';
+  assert.ok(html.includes('id="viewViamLab"'), 'index.html must include #viewViamLab section');
+  assert.ok(html.includes('id="viamLabDriveLink"'), 'index.html must include #viamLabDriveLink anchor');
+  assert.ok(html.includes(VIAM_DRIVE_URL), 'index.html must include exact VIAM LAB Google Drive URL');
+  const viamAnchorMatch = html.match(/<a[^>]*id="viamLabDriveLink"[^>]*>/i);
+  assert.ok(viamAnchorMatch, '#viamLabDriveLink tag must be well-formed');
+  assert.ok(/target="_blank"/.test(viamAnchorMatch[0]), '#viamLabDriveLink must include target="_blank"');
+  assert.ok(/rel="noopener noreferrer"/.test(viamAnchorMatch[0]), '#viamLabDriveLink must include rel="noopener noreferrer"');
 
   const htmlIds = new Set();
   const idAttrRe = /\sid\s*=\s*["']([^"']+)["']/g;
@@ -213,6 +232,23 @@ function verifyRuntimeDataAndInvariants() {
   assert.strictEqual(sampleDates[0].dateKey, '2027-01-18');
   assert.strictEqual(sampleDates[6].dateKey, '2027-01-24');
 
+  // Verify VIAM LAB schema & CRUD
+  const VIAM_DRIVE_URL = 'https://drive.google.com/drive/folders/1JSTUZJqAZ4KijzpY861trTFSSIvYAFJa?usp=sharing';
+  const labInit = S.getViamLab();
+  assert.strictEqual(labInit.title, 'VIAM LAB — Kho tài liệu & Nghiên cứu');
+  assert.strictEqual(labInit.driveUrl, VIAM_DRIVE_URL, 'VIAM LAB driveUrl must match exactly');
+  const savedLabItem = S.saveViamLabItem({
+    title: 'Kiểm tra tài liệu lab',
+    kind: 'link',
+    url: VIAM_DRIVE_URL,
+    note: 'Ghi chú kiểm thử'
+  });
+  assert.ok(savedLabItem && savedLabItem.id, 'saveViamLabItem must return saved item');
+  const toggledLabItem = S.toggleViamLabItemDone(savedLabItem.id);
+  assert.strictEqual(toggledLabItem.done, true, 'toggleViamLabItemDone must flip done state');
+  assert.strictEqual(S.deleteViamLabItem(savedLabItem.id), true, 'deleteViamLabItem must delete item');
+  assert.strictEqual(S.getViamLab().items.length, 0, 'VIAM LAB items must return to 0 after delete');
+
   // Verify buildStudyDataJS executes cleanly
   const exportedJs = S.buildStudyDataJS();
   const reCtx = { window: {}, globalThis: {} };
@@ -220,6 +256,7 @@ function verifyRuntimeDataAndInvariants() {
   reCtx.globalThis = reCtx;
   vm.runInNewContext(exportedJs, reCtx);
   assert.strictEqual(reCtx.DEFAULT_STUDY_DATA.timetable.length, 29);
+  assert.strictEqual(reCtx.DEFAULT_STUDY_DATA.viamLab.driveUrl, VIAM_DRIVE_URL);
 
   return {
     hk262Courses: hk262Subjects.length,
@@ -227,7 +264,8 @@ function verifyRuntimeDataAndInvariants() {
     hk262Sessions: hk262Slots.length,
     hk261Sessions: hk261Slots.length,
     resources: S.getResources().length,
-    exams: exams.length
+    exams: exams.length,
+    viamLabVerified: true
   };
 }
 

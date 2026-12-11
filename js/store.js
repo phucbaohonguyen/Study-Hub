@@ -7,8 +7,9 @@
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'study_hub_state_hk262_v12';
+  const STORAGE_KEY = 'study_hub_state_hk262_v13';
   const LEGACY_STORAGE_KEYS = [
+    'study_hub_state_hk262_v12',
     'study_hub_state_hk262_v11',
     'study_hub_state_hk261_v10',
     'study_hub_state_hk261_v9',
@@ -140,6 +141,8 @@
     soundMode: 'off',
     volume: 0.5
   });
+
+  const DEFAULT_VIAM_LAB_URL = 'https://drive.google.com/drive/folders/1JSTUZJqAZ4KijzpY861trTFSSIvYAFJa?usp=sharing';
 
   const DAY_LABELS = Object.freeze({
     2: { label: 'Thứ Hai', shortLabel: 'T2' },
@@ -835,6 +838,43 @@
     };
   }
 
+  function normalizeViamLabItem(raw) {
+    const item = raw && typeof raw === 'object' ? raw : {};
+    const validKinds = { task: true, link: true, note: true };
+    const kind = validKinds[item.kind] ? item.kind : 'task';
+    const nowIso = new Date().toISOString();
+    return {
+      id: String(item.id || generateId('vlab')).trim(),
+      title: String(item.title || 'Ghi chú VIAM LAB').trim(),
+      url: toSafeHttpUrl(item.url || ''),
+      note: String(item.note || '').trim(),
+      kind: kind,
+      done: Boolean(item.done),
+      createdAt: item.createdAt ? String(item.createdAt) : nowIso,
+      updatedAt: item.updatedAt ? String(item.updatedAt) : nowIso
+    };
+  }
+
+  function normalizeViamLab(rawViamLab, fallbackViamLab) {
+    const def = fallbackViamLab && typeof fallbackViamLab === 'object' ? fallbackViamLab : {};
+    const src = rawViamLab && typeof rawViamLab === 'object' ? rawViamLab : {};
+    const fallbackUrl = toSafeHttpUrl(def.driveUrl || DEFAULT_VIAM_LAB_URL) || DEFAULT_VIAM_LAB_URL;
+    const driveUrl = toSafeHttpUrl(src.driveUrl || '') || fallbackUrl;
+    const itemsSrc = Array.isArray(src.items)
+      ? src.items
+      : (Array.isArray(def.items) ? def.items : []);
+    return {
+      title: String(src.title || def.title || 'VIAM LAB — Kho tài liệu & Nghiên cứu').trim(),
+      subtitle: String(
+        src.subtitle ||
+        def.subtitle ||
+        'Không gian truy cập nhanh thư mục Google Drive chính thức của VIAM LAB và sổ ghi chú nhiệm vụ, liên kết con lưu cục bộ.'
+      ).trim(),
+      driveUrl: driveUrl,
+      items: itemsSrc.map(normalizeViamLabItem)
+    };
+  }
+
   function buildNormalizedState(sourceData, fallbackDefaults) {
     const defaults = fallbackDefaults && typeof fallbackDefaults === 'object' ? fallbackDefaults : {};
     const src = sourceData && typeof sourceData === 'object' ? sourceData : {};
@@ -853,6 +893,7 @@
       resources: resourcesSrc.map(normalizeResource),
       timetable: timetableSrc.map(normalizeTimetableSlot),
       exams: examsSrc.map(normalizeExam),
+      viamLab: normalizeViamLab(src.viamLab, defaults.viamLab),
       userProgress: normalizeUserProgress(src.userProgress, defaults.userProgress)
     };
   }
@@ -864,7 +905,7 @@
     return writeRawStorage(JSON.stringify(state));
   }
 
-  function readLegacyProgressFallback() {
+  function readLegacyStateFallback() {
     try {
       if (!global.localStorage) return null;
       for (let i = 0; i < LEGACY_STORAGE_KEYS.length; i++) {
@@ -872,7 +913,7 @@
         if (!raw) continue;
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object' && parsed.userProgress) {
-          return parsed.userProgress;
+          return parsed;
         }
       }
     } catch (_err) {
@@ -884,17 +925,21 @@
   function initializeStore() {
     const defaultData = (global.DEFAULT_STUDY_DATA && typeof global.DEFAULT_STUDY_DATA === 'object')
       ? deepClone(global.DEFAULT_STUDY_DATA)
-      : { semesters: [], subjects: [], resources: [], timetable: [], exams: [], userProgress: {} };
+      : { semesters: [], subjects: [], resources: [], timetable: [], exams: [], viamLab: {}, userProgress: {} };
 
     const savedRaw = readRawStorage();
     if (!savedRaw) {
-      const legacyProgress = readLegacyProgressFallback();
-      if (legacyProgress) {
+      const legacyState = readLegacyStateFallback();
+      if (legacyState && legacyState.userProgress) {
+        const legacyProgress = legacyState.userProgress;
         const mergedProgress = Object.assign({}, defaultData.userProgress || {}, legacyProgress);
         if (legacyProgress.preferences && typeof legacyProgress.preferences === 'object') {
           mergedProgress.preferences = Object.assign({}, defaultData.userProgress ? defaultData.userProgress.preferences : {}, legacyProgress.preferences, { activeSemester: 'HK262' });
         }
         defaultData.userProgress = mergedProgress;
+        if (legacyState.viamLab && Array.isArray(legacyState.viamLab.items)) {
+          defaultData.viamLab = Object.assign({}, defaultData.viamLab || {}, { items: legacyState.viamLab.items });
+        }
       }
       state = buildNormalizedState(defaultData, defaultData);
       persistState();
@@ -1980,6 +2025,80 @@
   }
 
   // ============================================================================
+  // VIAM LAB MODULE
+  // ============================================================================
+
+  function getViamLab() {
+    return deepClone(state.viamLab || normalizeViamLab({}, {}));
+  }
+
+  function saveViamLabItem(input) {
+    const item = input && typeof input === 'object' ? input : {};
+    const title = String(item.title || '').trim();
+    if (!title) return null;
+    if (!state.viamLab || typeof state.viamLab !== 'object') {
+      state.viamLab = normalizeViamLab({}, {});
+    }
+    if (!Array.isArray(state.viamLab.items)) {
+      state.viamLab.items = [];
+    }
+
+    const nowIso = new Date().toISOString();
+    const existingIdx = item.id
+      ? state.viamLab.items.findIndex(function (it) { return it.id === item.id; })
+      : -1;
+
+    const existing = existingIdx >= 0 ? state.viamLab.items[existingIdx] : null;
+    const normalized = normalizeViamLabItem({
+      id: existing ? existing.id : (item.id || generateId('vlab')),
+      title: title,
+      url: item.url !== undefined ? item.url : (existing ? existing.url : ''),
+      note: item.note !== undefined ? item.note : (existing ? existing.note : ''),
+      kind: item.kind !== undefined ? item.kind : (existing ? existing.kind : 'task'),
+      done: item.done !== undefined ? Boolean(item.done) : (existing ? existing.done : false),
+      createdAt: existing ? existing.createdAt : nowIso,
+      updatedAt: nowIso
+    });
+
+    const action = existingIdx >= 0 ? 'update' : 'create';
+    if (existingIdx >= 0) {
+      state.viamLab.items[existingIdx] = normalized;
+    } else {
+      state.viamLab.items.unshift(normalized);
+    }
+
+    persistState();
+    const cloned = deepClone(normalized);
+    emit('viamlab:changed', { action: action, item: cloned });
+    emit('state:changed', { domain: 'viamlab', action: action, id: cloned.id });
+    return cloned;
+  }
+
+  function toggleViamLabItemDone(id) {
+    if (!id || !state.viamLab || !Array.isArray(state.viamLab.items)) return null;
+    const idx = state.viamLab.items.findIndex(function (it) { return it.id === id; });
+    if (idx < 0) return null;
+    state.viamLab.items[idx].done = !state.viamLab.items[idx].done;
+    state.viamLab.items[idx].updatedAt = new Date().toISOString();
+    persistState();
+    const cloned = deepClone(state.viamLab.items[idx]);
+    emit('viamlab:changed', { action: 'toggle', item: cloned });
+    emit('state:changed', { domain: 'viamlab', action: 'toggle', id: id });
+    return cloned;
+  }
+
+  function deleteViamLabItem(id) {
+    if (!id || !state.viamLab || !Array.isArray(state.viamLab.items)) return false;
+    const idx = state.viamLab.items.findIndex(function (it) { return it.id === id; });
+    if (idx < 0) return false;
+    state.viamLab.items.splice(idx, 1);
+    persistState();
+    emit('viamlab:changed', { action: 'delete', id: id });
+    emit('state:changed', { domain: 'viamlab', action: 'delete', id: id });
+    return true;
+  }
+
+  // ============================================================================
   // IMPORT / EXPORT / GITHUB PAGES SYNC MODULE
   // ============================================================================
 
@@ -2021,6 +2140,7 @@
       resources: deepClone(state.resources),
       timetable: deepClone(state.timetable),
       exams: deepClone(state.exams),
+      viamLab: deepClone(state.viamLab),
       userProgress: deepClone(state.userProgress)
     };
   }
@@ -2064,6 +2184,7 @@
       Array.isArray(candidate.resources) ||
       Array.isArray(candidate.timetable) ||
       Array.isArray(candidate.exams) ||
+      Boolean(candidate.viamLab && typeof candidate.viamLab === 'object') ||
       Boolean(candidate.userProgress && typeof candidate.userProgress === 'object');
 
     if (!hasKnownDomainKey) {
@@ -2098,6 +2219,7 @@
       resources: deepClone(state.resources),
       timetable: deepClone(state.timetable),
       exams: deepClone(state.exams),
+      viamLab: deepClone(state.viamLab),
       userProgress: deepClone(state.userProgress)
     };
     const jsonBody = JSON.stringify(snapshot, null, 2);
@@ -2198,6 +2320,12 @@
     saveExam: saveExam,
     deleteExam: deleteExam,
     getSplitExams: getSplitExams,
+
+    // VIAM LAB
+    getViamLab: getViamLab,
+    saveViamLabItem: saveViamLabItem,
+    toggleViamLabItemDone: toggleViamLabItemDone,
+    deleteViamLabItem: deleteViamLabItem,
 
     // Preferences & Pomodoro
     getPreferences: getPreferences,
