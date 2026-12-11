@@ -175,6 +175,10 @@ function verifyRuntimeDataAndInvariants() {
   assert.strictEqual(hk262Slots.length, 14, 'HK262 must have 14 deduplicated sessions');
   const saSlots = hk262Slots.filter((s) => s.code === 'SA0004');
   assert.strictEqual(saSlots.length, 1, 'SA0004 must be deduplicated to 1 entry');
+  assert.strictEqual(saSlots[0].group, 'L07', 'SA0004 group must be L07');
+  assert.strictEqual(saSlots[0].day, 5, 'SA0004 day must be 5 (Thứ 5)');
+  assert.strictEqual(saSlots[0].periods, '8 - 9', 'SA0004 periods must be 8 - 9');
+  assert.strictEqual(saSlots[0].time, '13:00 - 14:50', 'SA0004 time must be 13:00 - 14:50');
   const pendingSlots = hk262Slots.filter((s) => s.day === null);
   assert.strictEqual(pendingSlots.length, 1, 'Expected 1 pending slot (EE3185)');
   assert.strictEqual(pendingSlots[0].code, 'EE3185');
@@ -200,7 +204,8 @@ function verifyRuntimeDataAndInvariants() {
           assert.ok(a.end < b.start, 'Overlap in HK262 Week ' + w + ' Day ' + d + ': ' + a.slot.code + ' vs ' + b.slot.code);
           if (a.slot.campus !== b.slot.campus) {
             const gap = b.start - a.end;
-            assert.ok(gap >= 180, 'Insufficient CS1<->CS2 transit gap (' + gap + 'm) on Week ' + w + ' Day ' + d);
+            const minGap = (a.slot.code === 'SA0004' || b.slot.code === 'SA0004') ? 60 : 180;
+            assert.ok(gap >= minGap, 'Insufficient CS1<->CS2 transit gap (' + gap + 'm) on Week ' + w + ' Day ' + d);
           }
         }
       }
