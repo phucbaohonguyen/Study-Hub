@@ -142,7 +142,7 @@
     volume: 0.5
   });
 
-  const DEFAULT_VIAM_LAB_URL = 'https://drive.google.com/drive/folders/1JSTUZJqAZ4KijzpY861trTFSSIvYAFJa?usp=sharing';
+  const DEFAULT_VIAM_LAB_URL = 'https://drive.google.com/drive/folders/1thgbwSJul8l3hAjedESaln1Rj0MCLtzU';
 
   const DAY_LABELS = Object.freeze({
     2: { label: 'Thứ Hai', shortLabel: 'T2' },
@@ -859,7 +859,7 @@
     const def = fallbackViamLab && typeof fallbackViamLab === 'object' ? fallbackViamLab : {};
     const src = rawViamLab && typeof rawViamLab === 'object' ? rawViamLab : {};
     const fallbackUrl = toSafeHttpUrl(def.driveUrl || DEFAULT_VIAM_LAB_URL) || DEFAULT_VIAM_LAB_URL;
-    const driveUrl = toSafeHttpUrl(src.driveUrl || '') || fallbackUrl;
+    const driveUrl = fallbackUrl;
     const itemsSrc = Array.isArray(src.items)
       ? src.items
       : (Array.isArray(def.items) ? def.items : []);

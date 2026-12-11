@@ -55,7 +55,7 @@ function verifyStaticIntegrity() {
   const html = readText('index.html');
   assert.ok(!/type\s*=\s*["']module["']/i.test(html), 'index.html must not use type="module"');
 
-  const VIAM_DRIVE_URL = 'https://drive.google.com/drive/folders/1JSTUZJqAZ4KijzpY861trTFSSIvYAFJa?usp=sharing';
+  const VIAM_DRIVE_URL = 'https://drive.google.com/drive/folders/1thgbwSJul8l3hAjedESaln1Rj0MCLtzU';
   assert.ok(html.includes('id="viewViamLab"'), 'index.html must include #viewViamLab section');
   assert.ok(html.includes('id="viamLabDriveLink"'), 'index.html must include #viamLabDriveLink anchor');
   assert.ok(html.includes(VIAM_DRIVE_URL), 'index.html must include exact VIAM LAB Google Drive URL');
@@ -233,7 +233,7 @@ function verifyRuntimeDataAndInvariants() {
   assert.strictEqual(sampleDates[6].dateKey, '2027-01-24');
 
   // Verify VIAM LAB schema & CRUD
-  const VIAM_DRIVE_URL = 'https://drive.google.com/drive/folders/1JSTUZJqAZ4KijzpY861trTFSSIvYAFJa?usp=sharing';
+  const VIAM_DRIVE_URL = 'https://drive.google.com/drive/folders/1thgbwSJul8l3hAjedESaln1Rj0MCLtzU';
   const labInit = S.getViamLab();
   assert.strictEqual(labInit.title, 'VIAM LAB — Kho tài liệu & Nghiên cứu');
   assert.strictEqual(labInit.driveUrl, VIAM_DRIVE_URL, 'VIAM LAB driveUrl must match exactly');

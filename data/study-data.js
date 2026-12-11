@@ -1159,7 +1159,7 @@ window.DEFAULT_STUDY_DATA = {
   viamLab: {
     title: 'VIAM LAB — Kho tài liệu & Nghiên cứu',
     subtitle: 'Không gian truy cập nhanh thư mục Google Drive chính thức của VIAM LAB và sổ ghi chú nhiệm vụ, liên kết con lưu cục bộ.',
-    driveUrl: 'https://drive.google.com/drive/folders/1JSTUZJqAZ4KijzpY861trTFSSIvYAFJa?usp=sharing',
+    driveUrl: 'https://drive.google.com/drive/folders/1thgbwSJul8l3hAjedESaln1Rj0MCLtzU',
     items: []
   },
 

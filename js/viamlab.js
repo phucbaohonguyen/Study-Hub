@@ -92,7 +92,7 @@
     if (!global.StudyStore || typeof global.StudyStore.getViamLab !== 'function') return;
 
     var lab = global.StudyStore.getViamLab();
-    var driveUrl = sanitizeUrl(lab.driveUrl) || 'https://drive.google.com/drive/folders/1JSTUZJqAZ4KijzpY861trTFSSIvYAFJa?usp=sharing';
+    var driveUrl = sanitizeUrl(lab.driveUrl) || 'https://drive.google.com/drive/folders/1thgbwSJul8l3hAjedESaln1Rj0MCLtzU';
 
     var driveLinkEl = byId('viamLabDriveLink');
     var driveUrlTextEl = byId('viamLabDriveUrlText');
@@ -186,7 +186,7 @@
         var lab = global.StudyStore && typeof global.StudyStore.getViamLab === 'function'
           ? global.StudyStore.getViamLab()
           : null;
-        var url = sanitizeUrl(lab && lab.driveUrl) || 'https://drive.google.com/drive/folders/1JSTUZJqAZ4KijzpY861trTFSSIvYAFJa?usp=sharing';
+        var url = sanitizeUrl(lab && lab.driveUrl) || 'https://drive.google.com/drive/folders/1thgbwSJul8l3hAjedESaln1Rj0MCLtzU';
         copyTextToClipboard(url).then(function () {
           notify('Đã sao chép đường dẫn Google Drive VIAM LAB.', 'success');
         });
